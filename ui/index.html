@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KARTIK AI STUDIO</title>
+<style>
+  :root{
+    --bg:#0b0d10; --panel:#12161b; --panel2:#171c22; --line:#232a33; --ink:#e6edf3;
+    --dim:#8b98a5; --acc:#ffb454; --acc2:#58a6ff; --ok:#3fb950; --err:#f85149; --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  header{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#141922,#0e1217)}
+  header h1{font-size:15px;margin:0;letter-spacing:.14em;font-weight:600}
+  header h1 b{color:var(--acc)}
+  .pill{font:11px var(--mono);color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+  .pill.on{color:var(--ok);border-color:#204b2c}
+  main{display:grid;grid-template-columns:300px minmax(0,1fr) 340px;gap:12px;padding:12px;align-items:start}
+  @media(max-width:1180px){main{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .card>h2{margin:0;padding:9px 12px;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--dim);
+    border-bottom:1px solid var(--line);background:var(--panel2);display:flex;justify-content:space-between;align-items:center}
+  .bd{padding:11px 12px}
+  button{background:#1c232b;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px 10px;
+    font-size:12.5px;cursor:pointer}
+  button:hover{border-color:var(--acc);color:var(--acc)}
+  button.p{background:#2a1e10;border-color:#5a3f18;color:var(--acc)}
+  button:disabled{opacity:.45;cursor:default}
+  input,select,textarea{background:#0d1117;color:var(--ink);border:1px solid var(--line);border-radius:7px;
+    padding:6px 8px;font-size:12.5px;width:100%}
+  textarea{font:12px/1.5 var(--mono);resize:vertical;min-height:96px}
+  label{display:block;font-size:11px;color:var(--dim);margin:9px 0 3px}
+  .row{display:flex;gap:6px;flex-wrap:wrap}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .vp{position:relative;background:
+      repeating-conic-gradient(#0e1216 0% 25%,#12171d 0% 50%) 50%/18px 18px;border-radius:8px;
+      display:grid;place-items:center;min-height:300px;overflow:hidden}
+  .vp img{max-width:100%;display:block;image-rendering:auto}
+  .vp .empty{color:#39424e;font:12px var(--mono);text-align:center;padding:30px}
+  .bar{height:3px;background:#1b222b;border-radius:2px;overflow:hidden;margin-top:8px}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),#ffd79a);transition:width .2s}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font:11.5px var(--mono)}
+  .kv span:nth-child(odd){color:var(--dim)}
+  .log{font:11.5px/1.5 var(--mono);max-height:260px;overflow:auto;background:#0a0d11;border-top:1px solid var(--line);padding:8px}
+  .log div{border-bottom:1px dashed #171d25;padding:3px 0;white-space:pre-wrap;word-break:break-word}
+  .log .e{color:var(--err)} .log .s{color:var(--ok)} .log .t{color:#4d5966}
+  .objs{max-height:220px;overflow:auto;font:11.5px var(--mono)}
+  .objs div{padding:3px 6px;border-radius:5px;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+  .objs div:hover{background:#1a2029}
+  .objs div.sel{background:#241c10;color:var(--acc)}
+  .objs em{color:var(--dim);font-style:normal}
+  .tabs{display:flex;gap:4px}
+  .tabs button{border:none;background:none;color:var(--dim);padding:2px 6px;font-size:11px}
+  .tabs button.on{color:var(--acc);background:#201a10;border-radius:5px}
+  footer{padding:10px 18px;color:#4d5966;font:11px var(--mono);border-top:1px solid var(--line)}
+  a{color:var(--acc2)}
+  .spin{display:inline-block;width:10px;height:10px;border:2px solid #444;border-top-color:var(--acc);
+    border-radius:50%;animation:sp .7s linear infinite;vertical-align:-1px}
+  @keyframes sp{to{transform:rotate(1turn)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>KARTIK <b>AI STUDIO</b></h1>
+  <span class="pill" id="hBlender">blender …</span>
+  <span class="pill" id="hNative">kernels …</span>
+  <span class="pill" id="hBackend">backend …</span>
+  <span class="pill" id="hRev">rev 0</span>
+  <span style="flex:1"></span>
+  <span class="pill" id="hJob">idle</span>
+  <button onclick="UI.doctor()">Doctor</button>
+</header>
+
+<main>
+  <!-- ---------------------------------------------------------------- left -->
+  <div>
+    <div class="card">
+      <h2>Build <span class="pill" id="hCounts"></span></h2>
+      <div class="bd">
+        <label>Scene recipe</label>
+        <select id="recipe"></select>
+        <div class="grid2" style="margin-top:8px">
+          <div><label>Subject</label><select id="subject"></select></div>
+          <div><label>Material</label><select id="mat"></select></div>
+        </div>
+        <div class="grid2">
+          <div><label>Quality</label><select id="profile">
+            <option>preview</option><option selected>draft</option><option>balanced</option>
+            <option>high</option><option>cinema</option></select></div>
+          <div><label>Seconds</label><input id="secs" type="number" value="4" min="0.1" step="0.5"></div>
+        </div>
+        <div class="grid2">
+          <div><label>FPS</label><input id="fps" type="number" value="24" min="1" max="120"></div>
+          <div><label>Resolution</label><select id="res">
+            <option value="640x360">640×360</option><option value="1280x720">1280×720</option>
+            <option value="1920x1080">1920×1080</option><option value="3840x2160">3840×2160</option>
+          </select></div>
+        </div>
+        <div class="row" style="margin-top:11px">
+          <button class="p" onclick="UI.build()">Build scene</button>
+          <button onclick="UI.still()">Render still</button>
+          <button onclick="UI.anim()">Render MP4</button>
+        </div>
+        <div class="row" style="margin-top:6px">
+          <button onclick="kas({cmd:'session.undo'})">Undo</button>
+          <button onclick="kas({cmd:'session.redo'})">Redo</button>
+          <button onclick="UI.saveBlend()">Save .blend</button>
+          <button onclick="UI.encode()">Encode only</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h2>Scene objects <span class="pill" id="hObjN">0</span></h2>
+      <div class="objs" id="objs"></div>
+      <div class="bd" id="objDetail" style="border-top:1px solid var(--line);display:none"></div>
+    </div>
+  </div>
+
+  <!-- -------------------------------------------------------------- viewport -->
+  <div>
+    <div class="card">
+      <h2>Viewport
+        <span class="tabs">
+          <button class="on" id="tbImg" onclick="UI.tab('img')">Render</button>
+          <button id="tbDoc" onclick="UI.tab('doc')">Scene JSON</button>
+        </span>
+      </h2>
+      <div class="vp" id="vp"><div class="empty">no frame rendered yet<br>Build scene → Render still</div></div>
+      <div class="bd">
+        <div class="grid2">
+          <div><label>Frame <b id="fLabel">1</b></label>
+            <input id="frame" type="range" min="1" max="96" value="1" oninput="UI.scrub(this.value)"></div>
+          <div><label>Backend</label><select id="backend">
+            <option value="blender">blender (Cycles)</option>
+            <option value="preview">preview (built-in, fast)</option></select></div>
+        </div>
+        <div class="bar"><i id="prog"></i></div>
+        <div class="kv" id="lastReport" style="margin-top:9px"></div>
+      </div>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+
+  <!-- ----------------------------------------------------------------- right -->
+  <div>
+    <div class="card">
+      <h2>Agent console <span class="pill">POST /rpc</span></h2>
+      <div class="bd">
+        <textarea id="cmd" spellcheck="false">{"cmd":"scene.stats","args":{}}</textarea>
+        <div class="row" style="margin-top:7px">
+          <button class="p" onclick="UI.runCmd()">Send</button>
+          <button onclick="UI.cmdFile()">Run script</button>
+          <select id="cmdPick" style="width:auto" onchange="if(this.value)document.getElementById('cmd').value=this.value">
+            <option value="">examples…</option>
+            <option>{"cmd":"scene.recipe","args":{"recipe":"terrain_flyover","profile":"preview"}}</option>
+            <option>{"cmd":"light.rig","args":{"rig":"three_point"}}</option>
+            <option>{"cmd":"camera.move","args":{"move":"orbit_left","frames":[1,48]}}</option>
+            <option>{"cmd":"physics.simulate","args":{"frames":"all","apply":true}}</option>
+            <option>{"cmd":"object.primitive","args":{"name":"gem","primitive":"ico_sphere","params":{"radius":0.7},"material":"gold","location":[0,0,1.2]}}</option>
+            <option>{"cmd":"system.capabilities","args":{"schema":false}}</option>
+            <option>{"script":"scene.recipe recipe=product_turntable profile=preview\nrender.thumbnail size=[480,270]"}</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h2>Machine</h2>
+      <div class="bd"><div class="kv" id="machine"></div></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h2>Jobs</h2>
+      <div class="bd"><div class="objs" id="jobs">none</div></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h2>Connect an agent</h2>
+      <div class="bd" style="font:11px var(--mono);color:var(--dim);word-break:break-all">
+        <div id="curl">curl -X POST <span id="origin"></span>/rpc -d '{"cmd":"scene.stats"}'</div>
+        <div style="margin-top:6px">GET /capabilities · GET /events · POST /rpc</div>
+      </div>
+    </div>
+  </div>
+</main>
+<footer>KARTIK AI STUDIO · GPL-2.0-or-later · real Blender rendering, no mockups · <span id="uptime"></span></footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const API = { session: null };
+
+async function kas(req, quiet) {
+  const t0 = performance.now();
+  const body = Object.assign({}, req);
+  if (API.session) body.session = API.session;
+  let resp;
+  try {
+    const r = await fetch('rpc', {method:'POST', headers:{'Content-Type':'application/json'},
+                                  body: JSON.stringify(body)});
+    resp = await r.json();
+  } catch (e) { log('transport error: ' + e, 'e'); return null; }
+  if (resp.result && resp.result.session_id) API.session = resp.result.session_id;
+  const ms = Math.round(performance.now() - t0);
+  if (!quiet) {
+    const label = req.cmd || (req.script ? 'script' : 'batch');
+    if (resp.ok) log(`${label}  ✓ ${ms}ms`, 's');
+    else log(`${label}  ✗ ${resp.error.code}: ${resp.error.message}`, 'e');
+    if (resp.ok && resp.result && resp.result.error) log('   ' + JSON.stringify(resp.result).slice(0,500), 'e');
+  }
+  return resp;
+}
+function log(text, cls) {
+  const el = $('log'), d = document.createElement('div');
+  d.className = cls || ''; d.textContent = new Date().toLocaleTimeString() + '  ' + text;
+  el.appendChild(d); el.scrollTop = el.scrollHeight;
+  while (el.children.length > 240) el.removeChild(el.firstChild);
+}
+function kv(el, obj) {
+  const out = [];
+  for (const [k, v] of Object.entries(obj || {})) {
+    if (v === null || v === undefined || typeof v === 'object') continue;
+    out.push(`<span>${k}</span><span>${v}</span>`);
+  }
+  $(el).innerHTML = out.join('');
+}
+function pick(resp, path) {
+  return path.split('.').reduce((o, k) => (o == null ? o : o[k]), resp && resp.result);
+}
+
+const UI = {
+  tab(which) {
+    $('tbImg').className = which === 'img' ? 'on' : '';
+    $('tbDoc').className = which === 'doc' ? 'on' : '';
+    if (which === 'doc') this.showDoc(); else this.restoreImage();
+  },
+  async showDoc() {
+    const r = await kas({cmd: 'scene.get', args: {embed_geometry: false, compact: true}}, true);
+    if (!r || !r.ok) return;
+    $('vp').innerHTML = `<textarea style="width:100%;height:420px;min-height:420px">${
+      JSON.stringify(r.result, null, 2).replace(/</g,'&lt;')}</textarea>`;
+    this._docShown = true;
+  },
+  restoreImage() {
+    if (!this._docShown) return;
+    this._docShown = false;
+    if (this._img) { $('vp').innerHTML = `<img id="shot" src="${this._img}" alt="render">`; }
+  },
+  async doctor() {
+    $('hBlender').textContent = 'doctor…';
+    const r = await kas({cmd: 'system.doctor', args: {}});
+    if (!r || !r.ok) { $('hBlender').textContent = 'doctor failed'; return; }
+    const d = r.result;
+    $('hBlender').textContent = 'blender ' + (d.blender && d.blender.version || '?');
+    $('hBlender').className = 'pill ' + (d.blender && d.blender.importable ? 'on' : '');
+    $('hNative').textContent = 'kernels ' + ((d.native && d.native.features) || []).length;
+    $('hNative').className = 'pill ' + (d.native && d.native.native ? 'on' : '');
+    $('hBackend').textContent = 'ready ' + (d.ready ? 'yes' : 'no');
+    kv('machine', {cores: d.machine && d.machine.cores, ram_mb: d.machine && d.machine.ram_total_mb,
+                   gpu: d.blender && d.blender.gpu, engines: ((d.blender||{}).engines||[]).join(','),
+                   cycles_mpix_min: d.cycles && d.cycles.mpix_per_min,
+                   est_4k_96spp_min: d.cycles && d.cycles.estimate_4k_96spp_min,
+                   ffmpeg: d.video && d.video.ffmpeg_binary ? 'external' : 'blender libav',
+                   disk_free_mb: d.disk && d.disk.free_mb, errors: (d.problems||[]).length});
+    log('doctor: ' + (d.ready ? 'environment ready' : 'warnings: ' + JSON.stringify(d.problems).slice(0,300)),
+        d.ready ? 's' : 'e');
+  },
+  async boot() {
+    $('origin').textContent = location.origin;
+    const r = await kas({cmd: 'system.capabilities', args: {schema: false, live: false}}, true);
+    if (!r || !r.ok) { log('capabilities failed: ' + JSON.stringify(r && r.error), 'e'); return; }
+    if (r.result.session_id) API.session = r.result.session_id;
+    const c = r.result.catalog || {};
+    kv('hCounts', {ops: r.result.counts && r.result.counts.ops});
+    $('hCounts').textContent = Object.keys(c).length + ' catalogs';
+    opt('recipe', c.scene_recipes, ['product_turntable','physics_drop','sci_corridor','terrain_flyover','material_study']);
+    opt('subject', c.primitives, ['ico_sphere','cube','uv_sphere','torus_knot','cone']);
+    opt('mat', c.materials, ['gold','copper','glass','plaster','carbon_fibre']);
+    $('frame').max = Math.max(1, pick({result:{}} , '') || 96);
+    this.objects(); this.health(); this.doctor();
+    setInterval(() => this.health(), 5000);
+    this.events();
+    log('KARTIK AI STUDIO control API online', 's');
+  },
+  async health() {
+    try {
+      const r = await fetch('health').then(x => x.json());
+      $('hRev').textContent = 'sessions ' + r.sessions;
+      $('uptime').textContent = 'uptime ' + Math.round(r.uptime) + 's · ' + r.events + ' events';
+    } catch (e) {}
+  },
+  events() {
+    if (!window.EventSource) return;
+    const es = new EventSource('events?replay=6');
+    es.onmessage = (ev) => {
+      let d; try { d = JSON.parse(ev.data); } catch (e) { return; }
+      if (d.type === 'frame' || d.kind === 'frame') {
+        const p = Math.round((d.progress || 0) * 100);
+        $('prog').style.width = p + '%';
+        $('hJob').textContent = 'frame ' + (d.frames_done || d.frame || '?') + ' · ' + p + '%';
+        if (d.path) this.show(d.path);
+      } else if (d.type === 'done') {
+        $('prog').style.width = '100%'; $('hJob').textContent = 'idle';
+        this.objects(); this.stats();
+      } else if (d.type === 'error') {
+        $('hJob').textContent = 'error'; log('job error: ' + JSON.stringify(d).slice(0, 200), 'e');
+      }
+    };
+    es.onerror = () => { $('hJob').className = 'pill'; };
+  },
+  async build() {
+    const [w, h] = $('res').value.split('x').map(Number);
+    const args = {recipe: $('recipe').value, profile: $('profile').value,
+                  subject: $('subject').value, material: $('mat').value,
+                  seconds: parseFloat($('secs').value), fps: parseInt($('fps').value),
+                  resolution: [w, h]};
+    $('hJob').textContent = 'building…';
+    const r = await kas({cmd: 'scene.recipe', args});
+    $('hJob').textContent = 'idle';
+    if (!r || !r.ok) return;
+    $('frame').max = Math.max(1, Math.round(parseFloat($('secs').value) * parseInt($('fps').value)));
+    $('frame').value = 1;
+    this.objects(); this.stats();
+    log('scene built: ' + r.result.objects + ' objects', 's');
+  },
+  async still() {
+    const [w, h] = $('res').value.split('x').map(Number);
+    $('prog').style.width = '8%'; $('hJob').innerHTML = '<span class="spin"></span> still';
+    const r = await kas({cmd: 'render.still', args: {frame: +$('frame').value, width: w, height: h,
+                  profile: $('profile').value, backend: $('backend').value}});
+    $('hJob').textContent = 'idle'; $('prog').style.width = '100%';
+    if (!r || !r.ok) return;
+    const s = r.result.still || {};
+    if (s.path) this.show(s.path);
+    kv('lastReport', {mode: r.result.mode, backend: r.result.backend, seconds: r.result.render_seconds,
+                      wall: r.result.wall_seconds, peak_mb: r.result.peak_rss_mb,
+                      res: (r.result.resolution||[]).join('×'), samples: r.result.samples,
+                      bytes: s.bytes, warnings: (r.result.warnings||[]).length});
+  },
+  async anim() {
+    const [w, h] = $('res').value.split('x').map(Number);
+    const n = Math.max(1, Math.round(parseFloat($('secs').value) * parseInt($('fps').value)));
+    $('prog').style.width = '2%'; $('hJob').innerHTML = '<span class="spin"></span> 0/' + n;
+    const r = await kas({cmd: 'render.animation', args: {frames: 'all', width: w, height: h,
+                  profile: $('profile').value, backend: $('backend').value, codec: 'mp4', fps: +$('fps').value}});
+    $('hJob').textContent = 'idle';
+    if (!r || !r.ok) return;
+    const v = r.result.video || {};
+    if (v.path) {
+      $('prog').style.width = '100%';
+      $('vp').innerHTML = `<video id="clip" src="${fileUrl(v.path)}" controls autoplay loop
+                            style="max-width:100%;max-height:70vh"></video>`;
+      this._docShown = false;
+    }
+    kv('lastReport', {mode: r.result.mode, frames: r.result.frames, seconds: r.result.render_seconds,
+                      wall: r.result.wall_seconds, peak_mb: r.result.peak_rss_mb,
+                      bitrate_mbps: v.bitrate_mbps, encoder: v.encoder, size_bytes: v.size_bytes,
+                      warnings: (r.result.warnings||[]).length});
+    this.jobs();
+  },
+  async encode() {
+    const r = await kas({cmd: 'video.encode', args: {frames: 'out', out: 'out/web.mp4',
+                  fps: +$('fps').value, codec: 'mp4'}});
+    if (r && r.ok) log('encoded ' + (r.result.path || ''), 's');
+  },
+  async saveBlend() {
+    const r = await kas({cmd: 'scene.export_blend', args: {}});
+    if (r && r.ok) log('wrote ' + r.result.path + ' (' + r.result.bytes + ' bytes)', 's');
+  },
+  async objects() {
+    const r = await kas({cmd: 'object.list', args: {}}, true);
+    if (!r || !r.ok) return;
+    $('hObjN').textContent = r.result.count;
+    $('objs').innerHTML = r.result.objects.map(o =>
+      `<div onclick="UI.inspect('${o.name.replace(/'/g,"\\'")}')"><span>${o.name}</span>
+       <em>${o.kind}${o.material ? ' · ' + o.material : ''}${o.fcurves ? ' · anim' : ''}</em></div>`).join('')
+       || '<div class="empty" style="padding:10px;color:#39424e">empty scene</div>';
+  },
+  async inspect(name) {
+    document.querySelectorAll('#objs div').forEach(d => d.classList.remove('sel'));
+    const r = await kas({cmd: 'object.get', args: {name}}, true);
+    if (!r || !r.ok) return;
+    $('objDetail').style.display = 'block';
+    $('objDetail').innerHTML = `<pre style="margin:0;font:11px var(--mono);white-space:pre-wrap;max-height:200px;overflow:auto">${
+      JSON.stringify(r.result, null, 1).replace(/</g,'&lt;')}</pre>`;
+  },
+  async stats() {
+    const r = await kas({cmd: 'scene.stats', args: {}}, true);
+    if (!r || !r.ok) return;
+    const s = r.result.stats || {};
+    $('hRev').textContent = 'rev ' + (r.result.session || {}).revision;
+    kv('lastReport', {objects: s.objects, tris: s.triangles, materials: s.materials,
+                      lights: s.lights, cameras: s.cameras, frames: s.frames,
+                      engine: s.engine, resolution: (s.resolution||[]).join('×')});
+  },
+  async jobs() {
+    const r = await kas({cmd: 'job.list', args: {}}, true);
+    if (!r || !r.ok) return;
+    $('jobs').innerHTML = r.result.jobs.map(j =>
+      `<div><span>${j.kind} <em>${j.state} ${Math.round(j.progress*100)}%</em></span>
+       ${['running','queued'].includes(j.state) ? `<button onclick="kas({cmd:'job.cancel',args:{id:'${j.id}'}})">cancel</button>` : ''}
+      </div>`).join('') || 'none';
+  },
+  scrub(v) { $('fLabel').textContent = v; },
+  show(path) {
+    const url = fileUrl(path);
+    this._img = url;
+    if (this._docShown) return;
+    $('vp').innerHTML = `<img id="shot" src="${url}" alt="render">`;
+  },
+  runCmd() {
+    const text = $('cmd').value.trim();
+    let req;
+    try { req = JSON.parse(text); }
+    catch (e) { req = {script: text}; }          // not JSON -> treat the box as a command script
+    kas(req).then(r => {
+      if (!r) return;
+      $('cmd').value = JSON.stringify(r, null, 1).slice(0, 4000);
+      if (r.ok) { this.objects(); this.stats(); }
+    });
+  },
+  cmdFile() {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.kas,.txt,.md';
+    inp.onchange = async () => {
+      const f = inp.files[0]; if (!f) return;
+      const r = await kas({script: await f.text()});
+      if (r) { this.objects(); this.stats(); this.show((pick(r, 'result.still.path')) || ''); }
+    };
+    inp.click();
+  }
+};
+function opt(id, values, preferred) {
+  const list = (preferred || []).concat((values || []).filter(v => !(preferred || []).includes(v)));
+  $(id).innerHTML = list.filter(Boolean).map(v => `<option>${v}</option>`).join('');
+}
+function fileUrl(p) { return 'file?path=' + encodeURIComponent(p); }
+window.addEventListener('DOMContentLoaded', () => UI.boot());
+</script>
+</body>
+</html>
