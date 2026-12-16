@@ -1,0 +1,40 @@
+# KARTIK AI STUDIO -- version control hygiene
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# native build products (rebuilt by ./build.sh / make)
+native/*.o
+native/*.so
+kartik/_native*.so
+
+# generated render output & scratch
+out/
+output/
+renders/
+.cache/
+*.log
+*.blend1
+*.bak
+.Temporary*
+
+# large local caches (bpy wheel is downloaded by install.sh, never committed)
+vendor/wheels/
+vendor/stublibs/*.so*
+vendor/stublibs/*.c
+vendor/stublibs/*.txt
+.DS_Store
+
+# compiled native kernels (rebuilt by ./build.sh)
+lib/*.so
+lib/*.dylib
+lib/*.dll
