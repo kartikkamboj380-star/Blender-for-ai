@@ -1,0 +1,271 @@
+"""BILLIONAIRE'S LAST LAP -- chunked renderer, post pass, encode.
+
+    .venv/bin/python film/render_film.py --dailies              # one frame per shot, contact sheet
+    .venv/bin/python film/render_film.py --chunk 120             # render in resumable chunks
+    .venv/bin/python film/render_film.py --post                  # grade + encode existing frames
+    .venv/bin/python film/render_film.py --only 700-780          # frame subset
+
+Resume is by file existence: a killed process loses nothing that was already
+written. Per-frame cost is bounded by ``spec.render.max_duration`` (Cycles stops
+sampling and the denoiser finishes the frame), so the total is predictable --
+that number, not a sample count, is what the technical report quotes.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import numpy as np
+from PIL import Image
+
+from kartik import post as POST
+from kartik.studio import Studio
+
+import importlib.util
+_spec_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "lastlap.py")
+_spec = importlib.util.spec_from_file_location("lastlap", _spec_path)
+lastlap = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(lastlap)
+
+ROOT = Path("film/billionaires_last_lap")
+RAW = ROOT / "frames_raw"
+FIN = ROOT / "frames"
+OUT = ROOT / "out"
+PROGRESS = ROOT / "progress.json"
+
+POST_SPEC = {
+    "stages": [
+        {"stage": "bloom", "threshold": 0.72, "radius": 14, "intensity": 0.30},
+        # teal shadows / warm highlights: the standard night-exterior grade
+        {"stage": "grade", "saturation": 1.07, "temperature": -0.05, "contrast": 1.06,
+         "pivot": 0.42, "bleach": 0.06, "shadows": [0.012, 0.016, 0.030],
+         "highlights": [1.03, 1.00, 0.94]},
+        {"stage": "vignette", "strength": 0.30, "radius": 0.72, "softness": 0.7},
+        {"stage": "aberration", "amount": 0.0016, "radial": True},
+        {"stage": "sharpen", "amount": 0.32, "radius": 1.1},
+        {"stage": "grain", "amount": 0.030, "size": 1.0, "luminance_modulated": True},
+    ],
+}
+
+
+def post_spec_for(frame: int) -> dict:
+    """Same chain every frame; only the grain seed advances, so the grain flickers
+    like film instead of sitting on the image as a fixed pattern."""
+    cfg = json.loads(json.dumps(POST_SPEC))
+    for st in cfg["stages"]:
+        if isinstance(st, dict) and st.get("stage") == "grain":
+            st["seed"] = frame
+    return cfg
+
+
+def load_progress() -> dict:
+    if PROGRESS.exists():
+        try:
+            return json.loads(PROGRESS.read_text())
+        except Exception:
+            pass
+    return {"frames": {}, "seconds": 0.0, "rendered": 0, "started": time.time()}
+
+
+def save_progress(p: dict) -> None:
+    PROGRESS.write_text(json.dumps(p, indent=2))
+
+
+def frame_path(frame: int, folder: Path = RAW) -> Path:
+    return folder / f"frame_{frame:05d}.png"
+
+
+def grade_existing(seed_base: int = 0) -> int:
+    """Run the declarative post chain over the raw frames and write the graded set."""
+    FIN.mkdir(parents=True, exist_ok=True)
+    n = 0
+    t0 = time.time()
+    for src in sorted(RAW.glob("frame_*.png")):
+        frame = int(src.stem.split("_")[1])
+        dst = FIN / src.name
+        if dst.exists() and dst.stat().st_mtime >= src.stat().st_mtime:
+            n += 1
+            continue
+        img = np.asarray(Image.open(src).convert("RGB"), np.float32) / 255.0
+        out = POST.process(img, post_spec_for(frame + seed_base))
+        Image.fromarray((np.clip(out, 0, 1) * 255.0 + 0.5).astype(np.uint8)).save(dst)
+        n += 1
+    print(f"graded {n} frames in {time.time()-t0:.1f}s -> {FIN}")
+    return n
+
+
+def encode(fps: float = 24.0, audio: str | None = None, out_name: str = "billions_last_lap.mp4") -> dict:
+    OUT.mkdir(parents=True, exist_ok=True)
+    dst = OUT / out_name
+    src = FIN if any(FIN.glob("frame_*.png")) else RAW
+    frames = sorted(src.glob("frame_*.png"))
+    if not frames:
+        return {"error": "no frames to encode"}
+    pat = str(src / "frame_%05d.png")
+    cmd = ["ffmpeg", "-y", "-framerate", f"{fps:.6f}", "-start_number", str(int(frames[0].stem.split('_')[1])),
+           "-i", pat]
+    if audio and Path(audio).exists():
+        cmd += ["-i", str(audio), "-c:a", "aac", "-b:a", "192k", "-shortest"]
+    cmd += ["-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p",
+            "-profile:v", "high", "-level", "4.1", "-movflags", "+faststart", str(dst)]
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    return {"returncode": r.returncode, "out": str(dst), "stderr": r.stderr[-800:] if r.returncode else "",
+            "frames": len(frames), "source": str(src)}
+
+
+def render(frames: list[int], per_shot_camera: dict[int, str], quality: float, resume: bool = True,
+           note: str = "") -> dict:
+    """Render a frame list. Frames are grouped by shot and the scene is re-set once
+    per shot, because the active camera is a document property -- passing ``camera=``
+    per call does not switch it (a dailies pass that renders the same shot 26 times
+    is how that was found)."""
+    RAW.mkdir(parents=True, exist_ok=True)
+    prog = load_progress()
+    t_build = time.time()
+    spec, ctx = lastlap.build(lastlap.NFRAMES, quality)
+    print(f"scene built in {time.time()-t_build:.1f}s | {len(spec.objects)} objects | "
+          f"{len(frames)} frames requested", flush=True)
+    shot_of = {}
+    for sh in ctx["shots"]:
+        for f in range(sh["first"], sh["last"] + 1):
+            shot_of[f] = sh
+    groups: dict[str, list[int]] = {}
+    for f in frames:
+        groups.setdefault(per_shot_camera[f], []).append(f)
+    stats = {"render_seconds": 0.0, "n": 0, "skipped": 0, "failed": [], "set_seconds": 0.0}
+    with Studio(name="film", opts={"out": str(ROOT / "studio")}) as kas:
+        for cam, fl in groups.items():
+            fl = sorted(fl)
+            pending = [f for f in fl if not (resume and frame_path(f).exists())]
+            if not pending:
+                stats["skipped"] += len(fl)
+                continue
+            spec.camera = cam
+            sh = shot_of[fl[0]]
+            culled = lastlap.apply_shot_visibility(spec, ctx, sh)
+            print(f"  cull: {culled['shot']} hides {culled['hidden']} objects", flush=True)
+            spec.frame_start, spec.frame_end = sh["first"], sh["last"]
+            t0 = time.time()
+            kas.call("scene.set", {"scene": spec.to_dict()})
+            stats["set_seconds"] += time.time() - t0
+            print(f"  {cam}  ({len(pending)} frames, scene.set {time.time()-t0:.1f}s)", flush=True)
+            for f in pending:
+                dst = frame_path(f)
+                t1 = time.time()
+                try:
+                    rep = kas.still(frame=f, backend="blender", samples=spec.render.samples,
+                                    resolution=list(spec.render.resolution),
+                                    out=str(RAW / f"tmp_{f:05d}.png"))
+                    got = (rep.get("paths") or [None])[0]
+                    if got and Path(got).exists():
+                        Path(got).replace(dst)
+                    else:
+                        raise RuntimeError(f"no output: {rep.get('warnings')}")
+                    dt = time.time() - t1
+                    stats["render_seconds"] += dt
+                    stats["n"] += 1
+                    prog["frames"][str(f)] = {"seconds": round(dt, 2), "camera": cam,
+                                              "shot": sh["name"]}
+                    prog["rendered"] = prog.get("rendered", 0) + 1
+                    prog["seconds"] = round(prog.get("seconds", 0.0) + dt, 2)
+                    save_progress(prog)
+                    rate = stats["render_seconds"] / max(1, stats["n"])
+                    left = len(frames) - stats["n"] - stats["skipped"]
+                    print(f"    f{f:4d} {dt:5.1f}s | mean {rate:5.1f}s | ~{rate*left/3600:.2f} h left",
+                          flush=True)
+                except Exception as exc:            # a single bad frame must not stop the picture
+                    stats["failed"].append({"frame": f, "error": str(exc)[:200]})
+                    print(f"    ! frame {f} failed: {str(exc)[:160]}", flush=True)
+        save_progress(prog)
+    stats["mean_seconds"] = round(stats["render_seconds"] / max(1, stats["n"]), 2)
+    stats["note"] = note
+    (ROOT / "render_stats.json").write_text(json.dumps(stats, indent=2, default=str))
+    return stats
+
+
+def contact_sheet(frames: list[int], cols: int = 4, thumb: int = 480) -> Path | None:
+    imgs = [Image.open(frame_path(f)) for f in frames if frame_path(f).exists()]
+    if not imgs:
+        return None
+    rows = (len(imgs) + cols - 1) // cols
+    w0, h0 = imgs[0].size
+    th = thumb
+    tw = int(th * w0 / h0)
+    sheet = Image.new("RGB", (cols * tw, rows * th), (8, 8, 10))
+    for i, im in enumerate(imgs):
+        im = im.resize((tw, th))
+        sheet.paste(im, ((i % cols) * tw, (i // cols) * th))
+    dst = ROOT / "dailies_contact_sheet.png"
+    sheet.save(dst)
+    return dst
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dailies", action="store_true", help="one frame per shot then a contact sheet")
+    ap.add_argument("--chunk", type=int, default=0, help="render in chunks of N frames, resumable")
+    ap.add_argument("--all", action="store_true", help="render the whole 1440-frame picture")
+    ap.add_argument("--only", type=str, default="", help="frame range like 700-780")
+    ap.add_argument("--post", action="store_true", help="grade existing raw frames")
+    ap.add_argument("--encode", action="store_true", help="encode the graded frames")
+    ap.add_argument("--quality", type=float, default=1.0)
+    ap.add_argument("--no-resume", action="store_true")
+    ap.add_argument("--audio", type=str, default="")
+    args = ap.parse_args()
+
+    spec, ctx = lastlap.build(lastlap.NFRAMES, args.quality)
+    per_shot_camera: dict[int, str] = {}
+    for s in ctx["shots"]:
+        for f in range(s["first"], s["last"] + 1):
+            per_shot_camera[f] = f"cam_{s['name']}"
+    (ROOT).mkdir(parents=True, exist_ok=True)
+    (ROOT / "shots.json").write_text(json.dumps(
+        [{"name": s["name"], "first": s["first"], "last": s["last"], "lens": s["lens"],
+          "fstop": s["fstop"], "kind": s["kind"], "camera": f"cam_{s['name']}", "note": s["note"]}
+         for s in ctx["shots"]], indent=2))
+
+    if args.post or args.encode:
+        if args.post:
+            grade_existing()
+        if args.encode:
+            print(json.dumps(encode(audio=args.audio or None), indent=2))
+        return 0
+
+    if args.dailies:
+        picks = [int(round(s["first"] + (s["last"] - s["first"]) * 0.5)) for s in ctx["shots"]]
+        stats = render(picks, per_shot_camera, args.quality, note="dailies")
+        print(json.dumps(stats, indent=2)[:600])
+        sheet = contact_sheet(picks)
+        print("contact sheet:", sheet)
+        return 0
+
+    if args.only:
+        a, b = (args.only.split("-") + [args.only])[:2]
+        frames = list(range(int(a), int(b) + 1))
+    elif args.all:
+        frames = list(range(1, lastlap.NFRAMES + 1))
+    else:
+        frames = list(range(1, min(120, lastlap.NFRAMES) + 1))
+    if args.chunk:
+        for i in range(0, len(frames), args.chunk):
+            block = frames[i:i + args.chunk]
+            st = render(block, per_shot_camera, args.quality, resume=not args.no_resume,
+                        note=f"chunk {i//args.chunk}")
+            print(f"[chunk {i//args.chunk}] {st['n']} frames, mean {st['mean_seconds']}s, "
+                  f"skipped {st['skipped']}", flush=True)
+    else:
+        st = render(frames, per_shot_camera, args.quality, resume=not args.no_resume)
+        print(json.dumps(st, indent=2)[:800])
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

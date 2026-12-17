@@ -185,6 +185,18 @@ _TEX_NODE = {
 }
 
 
+def _as_rgb(v):
+    """Accept a hex string or a 3-sequence as a linear RGB triple."""
+    if isinstance(v, str):
+        try:
+            from .. import mathx as _mx
+            return tuple(_mx.to_linear_rgb(v)[:3])
+        except Exception:
+            return (1.0, 1.0, 1.0)
+    seq = [float(x) for x in v]
+    return tuple(seq[:3]) if len(seq) >= 3 else (1.0, 1.0, 1.0)
+
+
 def _build_procedural(nt, bsdf, slot: str, cfg: dict, cursor: list) -> None:
     """Wire one procedural-texture slot of a MaterialSpec into the node tree.
 
@@ -231,6 +243,18 @@ def _build_procedural(nt, bsdf, slot: str, cfg: dict, cursor: list) -> None:
         _set(node, "Scale", 1.0)
         _set(node, "Distortion", float(cfg.get("distortion", 4.0)))
         _set(node, "Detail", detail)
+    elif node.type == "TEX_BRICK":
+        # a window grid: mortar thickness is the duty cycle of the skyline
+        _set(node, "Scale", 1.0)
+        _set(node, "Mortar Size", float(cfg.get("mortar", 0.2)))
+        _set(node, "Bias", float(cfg.get("offset", 0.5)))
+        _set(node, "Color1", (*[float(c) for c in _as_rgb(cfg.get("brick_color", (1, 1, 1)))][:3], 1.0))
+        _set(node, "Color2", (*[float(c) for c in _as_rgb(cfg.get("mortar_color", (0, 0, 0)))][:3], 1.0))
+        _set(node, "Color3", (*[float(c) for c in _as_rgb(cfg.get("mortar_color", (0, 0, 0)))][:3], 1.0))
+    elif node.type == "TEX_CHECKER":
+        _set(node, "Scale", 1.0)
+        _set(node, "Color1", (*[float(c) for c in _as_rgb(cfg.get("color1", (0, 0, 0)))][:3], 1.0))
+        _set(node, "Color2", (*[float(c) for c in _as_rgb(cfg.get("color2", (1, 1, 1)))][:3], 1.0))
     cursor[1] -= 260
 
     src = node.outputs.get("Color") or node.outputs.get("Fac")
@@ -268,6 +292,27 @@ def _build_procedural(nt, bsdf, slot: str, cfg: dict, cursor: list) -> None:
         nt.links.new(src, bsdf.inputs["Metallic"])
     elif slot == "opacity":
         nt.links.new(src, bsdf.inputs["Alpha"])
+    elif slot == "emission":
+        # Gate the emission by the pattern. Without this branch an authored window grid
+        # ("slot": "emission" -> brick/checker) is dropped on the floor and every facade
+        # glows as one flat panel -- the single biggest reason the skyline read as
+        # cardboard boxes. The material's own emission_strength becomes the *peak* radiance
+        # of a lit pane and the texture decides which panes are on, so a night skyline can
+        # be given a physically sane radiance without flooding the frame.
+        fac = node.outputs.get("Fac")
+        if fac is None or fac.type not in ("VALUE", "FLOAT"):
+            fac = _to_gray(nt, node.outputs.get("Color", node.outputs["Fac"]), cursor)
+        peak = float(bsdf.inputs["Emission Strength"].default_value or 1.0)
+        peak *= float(cfg.get("strength", cfg.get("gain", 1.0)) or 1.0)
+        mul = nt.nodes.new("ShaderNodeMath")
+        mul.location = (-300, cursor[1] + 260)
+        mul.operation = "MULTIPLY_ADD"
+        mul.inputs[1].default_value = peak
+        nt.links.new(fac, mul.inputs[0])
+        nt.links.new(mul.outputs[0], bsdf.inputs["Emission Strength"])
+        if bool(cfg.get("colour_by_texture", cfg.get("color_by_texture", False))):
+            nt.links.new(node.outputs.get("Color", fac), bsdf.inputs["Emission Color"])
+        cursor[1] -= 200
     elif slot in ("bump", "normal"):
         bump = nt.nodes.new("ShaderNodeBump")
         bump.location = (-300, cursor[1] + 260)
@@ -328,7 +373,7 @@ def _build_material(bpy, spec) -> Any:
 
     tex = getattr(spec, "textures", None) or {}
     cursor = [0, 400]
-    for slot in ("base_color", "roughness", "metallic", "bump", "normal", "opacity"):
+    for slot in ("base_color", "roughness", "metallic", "bump", "normal", "opacity", "emission"):
         cfg = tex.get(slot)
         if not isinstance(cfg, dict) or not cfg:
             continue
@@ -548,7 +593,11 @@ class _Compiler:
         btype = _LIGHT_TYPES.get(t, "POINT")
         ld = self.bpy.data.lights.new(ob_spec.name, btype)
         ld.energy = float(cfg.get("energy", 100.0))
-        ld.color = tuple(float(c) for c in cfg.get("color", (1, 1, 1))[:3])
+        _col = cfg.get("color", (1, 1, 1))
+        if isinstance(_col, str):        # defensive: never lose a light to a colour format
+            from .. import mathx as _mx
+            _col = _mx.to_linear_rgb(_col)
+        ld.color = tuple(float(c) for c in _col[:3])
         # ``normalize_light`` already stores canonical **radians** and stamps angle_units="rad", so
         # radians() again here made a spot authored at 80 deg render at 1.4 deg and turned the sun's
         # 0.526 deg soft-shadow angle into 0.009 deg (hard, strobe-like shadows).
@@ -1048,6 +1097,31 @@ def render_settings_for(bpy, scene, spec, budget=None, overrides: dict | None = 
         cs.blur_glossy = float(ov.get("blur_glossy", 0.6))
         if r.clamp_indirect:
             cs.sample_clamp_indirect = float(r.clamp_indirect)
+        cd = float(ov.get("clamp_direct", r.clamp_direct))
+        if cd:
+            cs.sample_clamp_direct = cd
+        # ---- deadline controls -------------------------------------------------
+        # A production render needs a *bounded* frame time, not a fixed sample
+        # count: with time_limit Cycles stops early and the denoiser finishes the
+        # frame, which turns "will this ever finish" into a known quantity.
+        tl = float(ov.get("max_duration", r.max_duration))
+        if tl > 0:
+            cs.time_limit = tl
+        try:
+            cs.min_samples = int(ov.get("min_samples", max(4, int(cs.samples * 0.25))))
+        except (TypeError, AttributeError):
+            pass
+        try:
+            cs.use_light_tree = bool(ov.get("light_tree", True))
+            cs.light_sampling_threshold = float(ov.get("light_threshold", 0.01))
+        except (TypeError, AttributeError):
+            pass
+        try:
+            cs.use_fast_gi = bool(ov.get("fast_gi", False))
+            cs.use_camera_cull = bool(ov.get("camera_cull", True))
+            cs.use_lazy_brick_loading = True
+        except (TypeError, AttributeError):
+            pass
         try:
             name = str(ov.get("denoiser", plan["denoiser"] if plan else r.denoiser)).upper()
             cs.denoiser = "OPTIX" if name == "OPTIX" and cs.device == "GPU" else "OPENIMAGEDENOISE"
@@ -1088,7 +1162,9 @@ def render_settings_for(bpy, scene, spec, budget=None, overrides: dict | None = 
             applied["tile"] = tile
             applied["simplify"] = simplify
         applied.update({
-            "device": cs.device, "samples": cs.samples, "denoiser": cs.denoiser,
+        "device": cs.device, "samples": cs.samples, "denoiser": cs.denoiser,
+        "time_limit": float(getattr(cs, "time_limit", 0.0)),
+        "min_samples": int(getattr(cs, "min_samples", 1)),
             "adaptive": cs.use_adaptive_sampling,
             "persistent_data": scene.render.use_persistent_data,
             "budget": plan,

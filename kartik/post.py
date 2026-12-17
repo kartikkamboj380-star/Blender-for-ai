@@ -507,8 +507,10 @@ STAGE_FUNCS = {
     "lut": lambda img, path="", strength=1.0: apply_lut(img, _load_lut(path), strength),
     "sharpen": lambda img, amount=0.5, radius=1.2: sharpen(img, amount, radius),
     "vignette": lambda img, strength=0.25, radius=0.75, softness=0.6: vignette(img, strength, radius, softness),
-    "grain": lambda img, amount=0.04, size=1.0, seed=0: grain(img, amount, size, seed),
-    "aberration": lambda img, amount=0.004: chromatic_aberration(img, amount),
+    "grain": lambda img, amount=0.04, size=1.0, seed=0, luminance_modulated=True: grain(
+        img, amount, size, seed, luminance_modulated),
+    "aberration": lambda img, amount=0.004, radial=True: chromatic_aberration(img, amount, radial),
+    "chromatic_aberration": lambda img, amount=0.004, radial=True: chromatic_aberration(img, amount, radial),
     "upscale": lambda img, factor=2.0, method="lanczos": upscale(img, factor, method),
     "exposure": lambda img, ev=0.0: np.clip(_c(img) * math.pow(2.0, ev), 0, 1),
     "saturation": lambda img, amount=1.0: grade(img, saturation=amount),

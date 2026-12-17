@@ -66,7 +66,24 @@ def normalize_light(d: dict | None) -> dict:
         # again at render time, so this function is genuinely called twice on the same dict -- without
         # this guard, colour was converted sRGB->linear twice and sun angles were radians-ified twice,
         # which darkened every round-tripped scene (scene.get -> edit -> scene.set).
-        return d
+        #
+        # The shortcut must still coerce a colour that was *authored* as "#rrggbb" while the marker
+        # was set: passing the string through made build_light raise, and because the scene builder
+        # records per-object failures instead of aborting, the light simply vanished from the render.
+        out = dict(d)
+        col = out.get("color", out.get("tint"))
+        if col is None:
+            out["color"] = [1.0, 1.0, 1.0]
+        elif isinstance(col, str):
+            # a sequence already in the canonical dict is *linear light* -- converting it again is
+            # exactly the double conversion this early return exists to prevent, so only the text
+            # form (hex / named colour) needs parsing here.
+            out["color"] = [float(c) for c in mathx.to_linear_rgb(col)[:3]]
+        else:
+            out["color"] = [float(c) for c in col[:3]]
+        if out.get("energy") is not None:
+            out["energy"] = float(out["energy"])
+        return out
     kind = str(d.get("type", d.get("kind", d.get("light_type", "point")))).lower()
     aliases = {"directional": "sun", "bulb": "point", "lamp": "point", "rect": "area",
                "rectangle": "area", "panel": "area", "softbox": "area", "ring": "disk",

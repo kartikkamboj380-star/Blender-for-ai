@@ -1245,3 +1245,45 @@ def _ray_tri(o, d, v, tri):
         return None
     t = float(np.dot(e2, qv)) * inv
     return t if t > 1e-6 else None
+
+
+def loft(sections, closed: bool = True, smooth: bool = True, name: str = "loft",
+         caps: bool = True, uv: bool = False):
+    """Sweep closed cross-sections into a shell.
+
+    ``sections`` is a sequence of point rings; every ring must have the same number
+    of vertices, and the ring plane is whatever the points describe (so an author
+    can loft along x, y or z).  Quad faces only -- which means the result subdivides
+    cleanly, the reason vehicles and aircraft bodies are built this way.
+    """
+    rings = [np.asarray(r, dtype=np.float64).reshape(-1, 3) for r in sections]
+    if len(rings) < 2:
+        raise ValueError("loft needs at least two sections")
+    n = len(rings[0])
+    if any(len(r) != n for r in rings):
+        raise ValueError("loft sections must share a vertex count")
+    verts: list[Vert] = []
+    faces: list[Face] = []
+    for r in rings:
+        verts.extend(tuple(v) for v in r)
+    for i in range(len(rings) - 1):
+        a, b = i * n, (i + 1) * n
+        for j in range(n if closed else n - 1):
+            j2 = (j + 1) % n
+            faces.append((a + j, a + j2, b + j2, b + j))
+    if caps and closed:
+        for i, flip in ((0, True), (len(rings) - 1, False)):
+            base = i * n
+            c = float(np.mean([verts[base + k][0] for k in range(n)])), \
+                float(np.mean([verts[base + k][1] for k in range(n)])), \
+                float(np.mean([verts[base + k][2] for k in range(n)]))
+            ci = len(verts)
+            verts.append(c)
+            for j in range(n):
+                j2 = (j + 1) % n
+                faces.append((ci, base + j2, base + j, ci) if flip else (ci, base + j, base + j2, ci))
+    out = MeshSpec(verts=np.asarray(verts, dtype=np.float32), faces=pad_faces(faces),
+                   smooth=bool(smooth), name=str(name), auto_normals=True)
+    if uv:
+        uv_box_project(out)
+    return out

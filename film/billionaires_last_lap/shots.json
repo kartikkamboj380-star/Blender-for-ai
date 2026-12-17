@@ -1,0 +1,262 @@
+[
+  {
+    "name": "A1_city_aerial",
+    "first": 1,
+    "last": 82,
+    "lens": 24.0,
+    "fstop": 4.0,
+    "kind": "aerial",
+    "camera": "cam_A1_city_aerial",
+    "note": "H125-mounted wide over the skyline at 232 m; the avenue and the field appear below."
+  },
+  {
+    "name": "A2_drone_descend",
+    "first": 83,
+    "last": 145,
+    "lens": 28.0,
+    "fstop": 5.6,
+    "kind": "drone",
+    "camera": "cam_A2_drone_descend",
+    "note": "Drone descends through the canyons onto the grid, push-in the whole time."
+  },
+  {
+    "name": "A3_field_orbit",
+    "first": 146,
+    "last": 199,
+    "lens": 35.0,
+    "fstop": 2.8,
+    "kind": "orbit",
+    "camera": "cam_A3_field_orbit",
+    "note": "Low orbit across the six cars on the line, wet asphalt reflecting the gantry."
+  },
+  {
+    "name": "C1_pagani_exhaust",
+    "first": 200,
+    "last": 246,
+    "lens": 105.0,
+    "fstop": 2.0,
+    "kind": "macro",
+    "camera": "cam_C1_pagani_exhaust",
+    "note": "Titanium quad outlets, heat glow cycling with the revs."
+  },
+  {
+    "name": "C2_bugatti_lights",
+    "first": 247,
+    "last": 290,
+    "lens": 85.0,
+    "fstop": 2.0,
+    "kind": "macro",
+    "camera": "cam_C2_bugatti_lights",
+    "note": "Front light bar and the W16 grille, city neon sliding across the paint."
+  },
+  {
+    "name": "C3_lambo_wheel",
+    "first": 291,
+    "last": 334,
+    "lens": 135.0,
+    "fstop": 2.8,
+    "kind": "macro",
+    "camera": "cam_C3_lambo_wheel",
+    "note": "Forged rim and caliper at ground level, tyre wall reading the load."
+  },
+  {
+    "name": "C4_ferrari_paint",
+    "first": 335,
+    "last": 376,
+    "lens": 100.0,
+    "fstop": 2.0,
+    "kind": "macro",
+    "camera": "cam_C4_ferrari_paint",
+    "note": "Flank macro: the reflections are the shot -- that is what sells the clearcoat."
+  },
+  {
+    "name": "C5_mclaren_canopy",
+    "first": 377,
+    "last": 416,
+    "lens": 50.0,
+    "fstop": 2.0,
+    "kind": "macro",
+    "camera": "cam_C5_mclaren_canopy",
+    "note": "Cockpit glass and the mirror folding out, over-the-shoulder from the pit lane."
+  },
+  {
+    "name": "C6_jesko_wing",
+    "first": 417,
+    "last": 454,
+    "lens": 200.0,
+    "fstop": 2.8,
+    "kind": "macro",
+    "camera": "cam_C6_jesko_wing",
+    "note": "Long-lens from the tail: the active wing rises as the revs build."
+  },
+  {
+    "name": "L1_launch_low",
+    "first": 455,
+    "last": 510,
+    "lens": 24.0,
+    "fstop": 4.0,
+    "kind": "roadlevel",
+    "camera": "cam_L1_launch_low",
+    "note": "Camera on the tarmac, 26 m ahead of the grid: the field launches over it."
+  },
+  {
+    "name": "L2_chase_side",
+    "first": 511,
+    "last": 568,
+    "lens": 35.0,
+    "fstop": 2.8,
+    "kind": "chase",
+    "camera": "cam_L2_chase_side",
+    "note": "Roof camera on the chase car, side-by-side with the leader."
+  },
+  {
+    "name": "L3_heli_tracking",
+    "first": 569,
+    "last": 615,
+    "lens": 50.0,
+    "fstop": 4.0,
+    "kind": "aerial",
+    "camera": "cam_L3_heli_tracking",
+    "note": "EC145 nose camera looking back down the avenue at the field."
+  },
+  {
+    "name": "L4_drone_pullup",
+    "first": 616,
+    "last": 655,
+    "lens": 20.0,
+    "fstop": 5.6,
+    "kind": "drone",
+    "camera": "cam_L4_drone_pullup",
+    "note": "Drone rises off the deck as the field accelerates away."
+  },
+  {
+    "name": "B1_tele_pass",
+    "first": 656,
+    "last": 699,
+    "lens": 200.0,
+    "fstop": 4.0,
+    "kind": "static",
+    "camera": "cam_B1_tele_pass",
+    "note": "Super-tele at the corner entry: 320 m of radius compressed into the frame."
+  },
+  {
+    "name": "X1_traction_loss",
+    "first": 700,
+    "last": 763,
+    "lens": 40.0,
+    "fstop": 2.8,
+    "kind": "static",
+    "camera": "cam_X1_traction_loss",
+    "note": "Slow motion starts: the outside front goes light and the car refuses the corner."
+  },
+  {
+    "name": "X2_impact",
+    "first": 764,
+    "last": 833,
+    "lens": 85.0,
+    "fstop": 2.8,
+    "kind": "static",
+    "camera": "cam_X2_impact",
+    "note": "Across the track. Carbon, glass and sparks go up on the contact frame."
+  },
+  {
+    "name": "X3_roll",
+    "first": 834,
+    "last": 894,
+    "lens": 24.0,
+    "fstop": 4.0,
+    "kind": "static",
+    "camera": "cam_X3_roll",
+    "note": "Wide from the tunnel side as the car trips and rolls; the field swerves around it."
+  },
+  {
+    "name": "X4_topdown",
+    "first": 895,
+    "last": 941,
+    "lens": 28.0,
+    "fstop": 5.6,
+    "kind": "aerial",
+    "camera": "cam_X4_topdown",
+    "note": "Straight down from the hover: the roll, the smoke, the avoidances."
+  },
+  {
+    "name": "T1_tunnel_entry",
+    "first": 942,
+    "last": 997,
+    "lens": 35.0,
+    "fstop": 2.8,
+    "kind": "static",
+    "camera": "cam_T1_tunnel_entry",
+    "note": "The two survivors dive for the portal, sodium light banding across the glass."
+  },
+  {
+    "name": "T2_tunnel_battle",
+    "first": 998,
+    "last": 1058,
+    "lens": 50.0,
+    "fstop": 2.0,
+    "kind": "static",
+    "camera": "cam_T2_tunnel_battle",
+    "note": "Camera 40 m inside the tube, backing up toward the oncoming pair."
+  },
+  {
+    "name": "T3_exit_burst",
+    "first": 1059,
+    "last": 1114,
+    "lens": 24.0,
+    "fstop": 5.6,
+    "kind": "roadlevel",
+    "camera": "cam_T3_exit_burst",
+    "note": "They come out of the dark into the bridge lights, side by side."
+  },
+  {
+    "name": "BR1_bridge_side",
+    "first": 1115,
+    "last": 1178,
+    "lens": 135.0,
+    "fstop": 2.8,
+    "kind": "static",
+    "camera": "cam_BR1_bridge_side",
+    "note": "From the pylon: long lens, the city glittering under the deck."
+  },
+  {
+    "name": "BR2_bridge_hero",
+    "first": 1179,
+    "last": 1248,
+    "lens": 40.0,
+    "fstop": 2.0,
+    "kind": "chase",
+    "camera": "cam_BR2_bridge_hero",
+    "note": "Anamorphic head-on, the chase car reversing down the deck."
+  },
+  {
+    "name": "F1_finish_line",
+    "first": 1249,
+    "last": 1306,
+    "lens": 24.0,
+    "fstop": 4.0,
+    "kind": "roadlevel",
+    "camera": "cam_F1_finish_line",
+    "note": "On the line, both cars, the gantry screen strobing."
+  },
+  {
+    "name": "F2_gantry_cam",
+    "first": 1307,
+    "last": 1357,
+    "lens": 28.0,
+    "fstop": 2.8,
+    "kind": "static",
+    "camera": "cam_F2_gantry_cam",
+    "note": "From the gantry itself as they pass under it."
+  },
+  {
+    "name": "F3_crane_title",
+    "first": 1358,
+    "last": 1440,
+    "lens": 35.0,
+    "fstop": 5.6,
+    "kind": "crane",
+    "camera": "cam_F3_crane_title",
+    "note": "Crane rises off the tail of the field into the skyline for the title card."
+  }
+]

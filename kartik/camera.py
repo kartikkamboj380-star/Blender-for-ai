@@ -396,3 +396,48 @@ def project_points(points, matrix_world: np.ndarray, rig: CameraRig, clip_z: flo
     x = u * 0.5 + 0.5 + rig.shift[0]
     y = w * 0.5 + 0.5 + rig.shift[1]
     return np.stack([x, y], axis=1).astype(np.float32), depth.astype(np.float32), vis
+
+
+def aim_euler(eye, target, up=(0.0, 0.0, 1.0)) -> tuple[float, float, float]:
+    """Rotation_euler (XYZ, radians) that points a Blender camera at ``target``.
+
+    Blender cameras look along local -Z with local +Y up, so the returned matrix
+    has columns (right, up, -forward) and is decomposed with the Rz@Ry@Rx
+    convention Blender uses for ``rotation_mode='XYZ'``.
+    """
+    e = np.asarray(eye, float)
+    t = np.asarray(target, float)
+    u = np.asarray(up, float)
+    f = t - e
+    n = float(np.linalg.norm(f))
+    if n < 1e-9:
+        return (math.radians(90.0), 0.0, 0.0)
+    f = f / n
+    r = np.cross(f, u)
+    if float(np.linalg.norm(r)) < 1e-6:          # straight up/down: pick any right
+        r = np.cross(f, np.array([0.0, 1.0, 0.0]))
+        if float(np.linalg.norm(r)) < 1e-6:
+            r = np.array([1.0, 0.0, 0.0])
+    r = r / float(np.linalg.norm(r))
+    upv = np.cross(r, f)
+    R = np.column_stack((r, upv, -f))
+    sy = -float(R[2, 0])
+    sy = max(-1.0, min(1.0, sy))
+    ry = math.asin(sy)
+    if abs(math.cos(ry)) > 1e-9:
+        rx = math.atan2(float(R[2, 1]), float(R[2, 2]))
+        rz = math.atan2(float(R[1, 0]), float(R[0, 0]))
+    else:                                        # gimbal lock: fold roll into rz
+        rx = 0.0
+        rz = math.atan2(-float(R[0, 1]), float(R[1, 1]))
+    return (rx, ry, rz)
+
+
+def aim_track(subject, frame, frames, lens=50.0) -> dict:
+    """Track a moving subject: eye stays put, only the aim changes (a real tripod pan)."""
+    eye = getattr(subject, "position", None)
+    if eye is None:
+        raise TypeError("subject must expose .position (an ObjectSpec or a 3-tuple)")
+    rx, ry, rz = aim_euler(eye, tuple(subject))
+    return {"location": tuple(float(v) for v in eye),
+            "rotation_euler": (rx, ry, rz), "lens": lens}
