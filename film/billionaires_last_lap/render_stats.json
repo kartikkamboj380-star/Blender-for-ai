@@ -1,9 +1,10 @@
 {
-  "render_seconds": 70.73372316360474,
-  "n": 3,
+  "render_seconds": 436.3957064151764,
+  "n": 2,
   "skipped": 0,
   "failed": [],
-  "set_seconds": 19.748238801956177,
-  "mean_seconds": 23.58,
-  "note": "look check"
+  "set_seconds": 13.002434015274048,
+  "reingests": 2,
+  "mean_seconds": 218.2,
+  "note": ""
 }

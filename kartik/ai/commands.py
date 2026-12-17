@@ -929,7 +929,9 @@ def _render_job(session, args, mode: str):
     if resolution is None and "size" in args:
         resolution = [int(x) for x in args["size"]]
     out_dir = str(args.get("out_dir") or _default_out(session, session.scene.name))
-    job = RenderJob(spec=session.scene, mode=mode, frames=frames,
+    # ``camera`` is documented on render.still but was never read, so asking for a different
+    # camera silently rendered whatever spec.camera happened to hold.
+    job = RenderJob(spec=session.scene, mode=mode, frames=frames, camera=args.get("camera"),
                     profile=args.get("profile"), backend=args.get("backend"),
                     resolution=list(resolution) if resolution else None,
                     samples=args.get("samples"), out_dir=out_dir,

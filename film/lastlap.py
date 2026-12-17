@@ -44,7 +44,7 @@ PROJECT = "film/billionaires_last_lap"
 # so the look can be re-tuned without touching the table.
 EM_SCALE = float(os.environ.get("EMISSION_SCALE", "1.0"))
 MOON_POWER = float(os.environ.get("MOON_POWER", "1.1"))
-FILM_EXPOSURE = float(os.environ.get("EXPOSURE", "1.55"))
+FILM_EXPOSURE = float(os.environ.get("EXPOSURE", "1.85"))
 TOWER_GLOW = float(os.environ.get("TOWER_GLOW", "1.0"))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import photometrics as PHOTE  # noqa: E402  measured night photometry
@@ -684,7 +684,11 @@ def apply_shot_visibility(spec: SceneSpec, ctx: dict, shot: dict) -> dict:
         ob.hide_render = hide
         if hide:
             hidden.append(nm)
-    return {"shot": shot["name"], "hidden": len(hidden), "names": hidden[:40]}
+    # `signature` is what the renderer keys its scene re-ingest on: hide_render lives in the
+    # compiled document, so a frame only costs the ~220 s Cycles rebuild when this set changes.
+    # Shot order was chosen so the cull-heavy macro block is contiguous -- see render_film.py.
+    return {"shot": shot["name"], "hidden": len(hidden), "names": hidden[:40],
+            "signature": hash(frozenset(hidden))}
 
 
 def make_context(route, cars, states, helis, drone, chase_plan, impact, shots) -> dict:

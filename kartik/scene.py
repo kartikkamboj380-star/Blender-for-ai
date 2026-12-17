@@ -208,7 +208,7 @@ _TEX_FIELDS = {f.name for f in fields(TextureSpec)} - {"KINDS"}
 
 # --------------------------------------------------------------------------- materials
 
-@dataclass
+
 def normalise_textures(textures, slots: Sequence[str]) -> dict:
     """Accept any of the three ways a document spells textures and return ``{slot: TextureSpec}``.
 
@@ -260,6 +260,7 @@ def normalise_textures(textures, slots: Sequence[str]) -> dict:
     return out
 
 
+@dataclass
 class MaterialSpec:
     """Physically based material description with procedural texture slots.
 
@@ -1117,7 +1118,11 @@ class SceneSpec:
         It is a *staleness detector*, not a cryptographic digest -- any scene edit changes it.
         """
         h = zlib.crc32(b"KAS-SIG-1")
-        h = zlib.crc32(f"{self.name}|{self.frame_start}|{self.frame_end}|{self.camera}".encode(), h)
+        # `camera` is deliberately NOT part of the hash. Choosing which camera renders is a
+        # scene property, not a geometry edit: leaving it in the signature made every shot change
+        # look like a scene rebuild, which on a 1000-tower city costs ~220 s of Cycles setup per
+        # shot. The backend re-applies the active camera per frame instead.
+        h = zlib.crc32(f"{self.name}|{self.frame_start}|{self.frame_end}".encode(), h)
         for o in self.objects:
             h = zlib.crc32(
                 f"{o.name}/{o.kind}/{o.visible}/{o.hide_render}/{o.parent}/"

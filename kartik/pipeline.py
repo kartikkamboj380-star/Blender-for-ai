@@ -59,6 +59,7 @@ class RenderJob:
     resolution: list[int] | None = None
     samples: int | None = None
     out_dir: str = "out"
+    camera: str | None = None              # active camera for this job; None = the spec's own
     codec: str = "mp4"
     fps: float | None = None
     overwrite: bool = False
@@ -278,7 +279,7 @@ class Pipeline:
             return FrameResult(frame=frame, path=str(out), width=w, height=h, seconds=0.0,
                                backend=backend.name, samples=samples)
         req = FrameRequest(scene=job.spec, frame=frame, width=w, height=h, samples=samples,
-                           out_path=str(out), camera=job.spec.camera,
+                           out_path=str(out), camera=job.camera or job.spec.camera,
                            passes=tuple(self.opts.get("passes", ())),
                            keep_image=job.keep_image, denoise=bool(job.spec.render.denoise),
                            seed=int(self.opts.get("seed", 0)), progress=job.progress)

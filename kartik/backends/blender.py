@@ -1551,6 +1551,9 @@ class BlenderBackend(Backend):
         scene = self._ensure(req)
         overrides = _overrides(req, self.engine)
         applied = render_settings_for(bpy, scene, req.scene, self._budget, overrides)
+        note = _apply_camera(bpy, scene, req.camera or getattr(req.scene, "camera", None))
+        if note and note != req.camera:
+            self._camera_note = note
         _enable_passes(scene, req.passes)
         scene.cycles.seed = int(req.seed) if req.seed else 0 if hasattr(scene, "cycles") else 0
         frame = int(req.frame or scene.frame_start)
@@ -1619,7 +1622,12 @@ class BlenderBackend(Backend):
                          overrides: dict | None = None) -> dict:
         """Render the whole frame range and report per-frame statistics for the video encoder."""
         bpy = self.bpy
-        self.build(spec)
+        # Re-ingesting a scene is the single most expensive thing the engine does on a city-scale
+        # document (~220 s for 1053 towers), and an animation render used to pay it on entry
+        # whether or not the scene had changed. Reuse the compiled scene when the signature
+        # matches, exactly as the still path does.
+        if self._scene is None or self._signature != spec.signature():
+            self.build(spec)
         scene = self._scene
         applied = render_settings_for(bpy, scene, spec, self._budget, overrides or {})
         frames = list(frames if frames is not None else range(scene.frame_start, scene.frame_end + 1))
@@ -1632,6 +1640,7 @@ class BlenderBackend(Backend):
         results = []
         total = 0.0
         for i, f in enumerate(frames):
+            _apply_camera(bpy, scene, (overrides or {}).get("camera") or spec.camera)
             scene.frame_set(int(f))
             target = directory / f"frame_{int(f):04d}{suffix}"
             scene.render.filepath = str(target.with_suffix(""))
@@ -1755,6 +1764,36 @@ class _ProgressWatcher:
                     pass
         self._installed = []
         self._handler = None
+
+
+def _apply_camera(bpy, scene, name: str | None) -> str | None:
+    """Point the scene at ``name`` without rebuilding anything.
+
+    The active camera used to travel only through ``compile_scene``, and ``SceneSpec.signature()``
+    included ``self.camera`` -- so every shot change looked like a scene edit and Cycles paid a
+    ~220 s rebuild for it. Selecting a camera is a scene property, so the render path sets it here
+    instead. A name that does not resolve is reported rather than silently ignored, because a
+    silent miss is exactly how a whole dailies pass ends up rendered from the wrong shot.
+    """
+    if not name:
+        return None
+    if scene.camera is not None and scene.camera.name == name:
+        return name
+    ob = bpy.data.objects.get(name)
+    if ob is None:
+        for cand in bpy.data.objects:
+            if cand.name.split(".")[0] == str(name).split(".")[0]:
+                ob = cand
+                break
+    if ob is None or ob.type != "CAMERA":
+        return f"camera {name!r} not found in the compiled scene"
+    ob.hide_render = False
+    try:
+        ob.hide_viewport = False
+    except (AttributeError, TypeError):
+        pass
+    scene.camera = ob
+    return name
 
 
 def _overrides(req: FrameRequest, engine: str | None = None) -> dict:

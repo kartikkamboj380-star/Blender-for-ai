@@ -29,9 +29,9 @@ EMISSIVE = {
     # a third of the frame's light and no highlight clips. They work together with the
     # brick mortar duty cycle in kartik/city.py: ~8% of the facade is lit, and each of
     # those panes carries the radiance, which is what a real skyline looks like.
-    "tower_glass": 10.80,
-    "tower_stone": 6.60,
-    "tower_dark": 6.00,
+    "tower_glass": 8.40,
+    "tower_stone": 5.40,
+    "tower_dark": 4.80,
     "city_ground": 0.0,
     "sidewalk": 0.0,
     # --- road furniture ----------------------------------------------------

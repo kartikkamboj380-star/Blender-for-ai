@@ -395,23 +395,39 @@ def _window_grid(pane: float = 2.2, floor_h: float = 3.2, duty: float = 0.16,
 def city_materials(spec: SceneSpec) -> dict[str, str]:
     """Every surface the film needs, tuned for wet night streets under AgX."""
     n = {}
+    # A wet motorway is not a mirror. The water film is patchy, so the *roughness* varies over it
+    # and only the puddles go specular; with the old bare defaults the roughness texture mapped the
+    # whole carriageway down to ~0.05 and the road reflected the entire skyline as one pale sheet --
+    # the single thing that most made the night frames read as blown-out milk. The map now runs
+    # 0.16 (standing water) to 0.52 (damp aggregate), the base roughness sits mid-range, and the
+    # specular level is held below 0.5 so grazing Fresnel cannot whiten the foreground.
     n["wet_asphalt"] = _mat(spec, "wet_asphalt", preset="asphalt", base_color="#0a0c10",
-                            roughness=0.10, metallic=0.06, specular=0.62, ior=1.36,
-                            bump_height=0.006,
+                            roughness=0.34, metallic=0.06, specular=0.38, ior=1.36,
+                            bump_height=0.02,
                             textures=[{"slot": "bump", "kind": "perlin", "scale": 5.5, "detail": 4.0,
-                                       "contrast": 1.2},
+                                       "contrast": 1.2, "strength": 0.55, "distance": 0.012},
                                       {"slot": "roughness", "kind": "worley", "scale": 0.35,
-                                       "detail": 2.0, "contrast": 1.6, "invert": True},
-                                      {"slot": "normal", "kind": "noise", "scale": 22.0, "detail": 2.0}])
+                                       "detail": 2.0, "contrast": 1.6, "invert": True,
+                                       "min": 0.16, "max": 0.52},
+                                      {"slot": "normal", "kind": "noise", "scale": 22.0,
+                                       "detail": 2.0}])
     n["marking"] = _mat(spec, "road_marking", base_color="#e8e6df", roughness=0.42,
                         metallic=0.0, specular=0.4, emission_color="#fff4de", emission_strength=62.0)
     n["paint_yellow"] = _mat(spec, "road_paint_yellow", base_color="#e8c445", roughness=0.45,
                              emission_color="#f0cf5a", emission_strength=78.0)
-    n["concrete"] = _mat(spec, "barrier_concrete", preset="concrete", base_color="#3a3d42",
+    # Wet night concrete is far darker than the daylight "concrete" preset, and this material owns
+    # the foreground of every road-level shot: the kerb runs six metres from a static camera, so
+    # its albedo sets the floor of the exposure. Measured, not guessed -- with the old #3a3d42 the
+    # bottom half of X2_impact sat at 0.72 luminance and the frame read as blown-out milk.
+    n["concrete"] = _mat(spec, "barrier_concrete", preset="concrete", base_color="#15181c",
                          roughness=0.62, bump_height=0.004,
                          textures=[{"slot": "bump", "kind": "perlin", "scale": 3.0, "detail": 3.0}])
-    n["steel_rail"] = _mat(spec, "guardrail", preset="brushed_steel", base_color="#7e858d",
-                           metallic=1.0, roughness=0.42, anisotropic=0.55)
+    # Brushed steel at roughness 0.42 is a mirror at grazing incidence, and a road-level camera
+    # sees the guardrail at nothing but grazing incidence -- it came back as a white bar slicing
+    # the frame. Darker alloy, rougher, anisotropy along the rail so the highlight smears instead
+    # of blooming.
+    n["steel_rail"] = _mat(spec, "guardrail", preset="brushed_steel", base_color="#2c3238",
+                           metallic=1.0, roughness=0.58, anisotropic=0.75)
     # Towers are the biggest light source in the frame by an order of magnitude -- 12 M m^2 of
     # facade against a 78-light rig -- so they have to behave like buildings, not like lamps.
     # Two rules, both learned the hard way from photometry: the glass must stay *dark and rough*

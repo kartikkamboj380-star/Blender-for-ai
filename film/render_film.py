@@ -123,67 +123,84 @@ def encode(fps: float = 24.0, audio: str | None = None, out_name: str = "billion
 
 def render(frames: list[int], per_shot_camera: dict[int, str], quality: float, resume: bool = True,
            note: str = "") -> dict:
-    """Render a frame list. Frames are grouped by shot and the scene is re-set once
-    per shot, because the active camera is a document property -- passing ``camera=``
-    per call does not switch it (a dailies pass that renders the same shot 26 times
-    is how that was found)."""
+    """Render a frame list in chronological order, re-ingesting the scene only when it changes.
+
+    Two costs dominate a CPU render of this city and they are completely different animals:
+
+    * **Re-ingest (~220 s).** ``hide_render`` is a document property, so a shot whose cull set
+      differs from the previous one forces Cycles to rebuild the BVH for 1053 towers.
+    * **A frame (~14 s).** Once the document is stable, a frame costs the same whether it is
+      4 samples or 48: the time is geometry sync, not sampling.
+
+    The first version of this function grouped frames by camera, which paid a re-ingest 26 times.
+    It now walks the frames in order and re-sends the scene only when the *visibility signature*
+    actually changes -- the shot list was arranged so the cull-heavy macro block is contiguous --
+    and switches cameras per call, which the backend applies without a rebuild.
+    """
     RAW.mkdir(parents=True, exist_ok=True)
     prog = load_progress()
     t_build = time.time()
     spec, ctx = lastlap.build(lastlap.NFRAMES, quality)
-    print(f"scene built in {time.time()-t_build:.1f}s | {len(spec.objects)} objects | "
-          f"{len(frames)} frames requested", flush=True)
     shot_of = {}
     for sh in ctx["shots"]:
         for f in range(sh["first"], sh["last"] + 1):
             shot_of[f] = sh
-    groups: dict[str, list[int]] = {}
-    for f in frames:
-        groups.setdefault(per_shot_camera[f], []).append(f)
-    stats = {"render_seconds": 0.0, "n": 0, "skipped": 0, "failed": [], "set_seconds": 0.0}
+    stats = {"render_seconds": 0.0, "n": 0, "skipped": 0, "failed": [], "set_seconds": 0.0,
+             "reingests": 0}
+    pending = [f for f in frames if not (resume and frame_path(f).exists())]
+    stats["skipped"] = len(frames) - len(pending)
+    print(f"scene built in {time.time()-t_build:.1f}s | {len(spec.objects)} objects | "
+          f"{len(pending)}/{len(frames)} frames to render", flush=True)
+    current = None
     with Studio(name="film", opts={"out": str(ROOT / "studio")}) as kas:
-        for cam, fl in groups.items():
-            fl = sorted(fl)
-            pending = [f for f in fl if not (resume and frame_path(f).exists())]
-            if not pending:
-                stats["skipped"] += len(fl)
+        for idx, f in enumerate(pending):
+            sh = shot_of.get(f)
+            if sh is None:
+                stats["failed"].append({"frame": f, "error": "no shot owns this frame"})
                 continue
-            spec.camera = cam
-            sh = shot_of[fl[0]]
-            culled = lastlap.apply_shot_visibility(spec, ctx, sh)
-            print(f"  cull: {culled['shot']} hides {culled['hidden']} objects", flush=True)
-            spec.frame_start, spec.frame_end = sh["first"], sh["last"]
-            t0 = time.time()
-            kas.call("scene.set", {"scene": spec.to_dict()})
-            stats["set_seconds"] += time.time() - t0
-            print(f"  {cam}  ({len(pending)} frames, scene.set {time.time()-t0:.1f}s)", flush=True)
-            for f in pending:
-                dst = frame_path(f)
-                t1 = time.time()
+            vis = lastlap.apply_shot_visibility(spec, ctx, sh)
+            cam = f"cam_{sh['name']}"
+            if vis["signature"] != current:
+                spec.camera = cam
+                t0 = time.time()
                 try:
-                    rep = kas.still(frame=f, backend="blender", samples=spec.render.samples,
-                                    resolution=list(spec.render.resolution),
-                                    out=str(RAW / f"tmp_{f:05d}.png"))
-                    got = (rep.get("paths") or [None])[0]
-                    if got and Path(got).exists():
-                        Path(got).replace(dst)
-                    else:
-                        raise RuntimeError(f"no output: {rep.get('warnings')}")
-                    dt = time.time() - t1
-                    stats["render_seconds"] += dt
-                    stats["n"] += 1
-                    prog["frames"][str(f)] = {"seconds": round(dt, 2), "camera": cam,
-                                              "shot": sh["name"]}
-                    prog["rendered"] = prog.get("rendered", 0) + 1
-                    prog["seconds"] = round(prog.get("seconds", 0.0) + dt, 2)
-                    save_progress(prog)
-                    rate = stats["render_seconds"] / max(1, stats["n"])
-                    left = len(frames) - stats["n"] - stats["skipped"]
-                    print(f"    f{f:4d} {dt:5.1f}s | mean {rate:5.1f}s | ~{rate*left/3600:.2f} h left",
-                          flush=True)
-                except Exception as exc:            # a single bad frame must not stop the picture
-                    stats["failed"].append({"frame": f, "error": str(exc)[:200]})
-                    print(f"    ! frame {f} failed: {str(exc)[:160]}", flush=True)
+                    kas.call("scene.set", {"scene": spec.to_dict()})
+                except Exception as exc:
+                    stats["failed"].append({"frame": f, "error": f"scene.set: {str(exc)[:160]}"})
+                    current = None
+                    continue
+                stats["set_seconds"] += time.time() - t0
+                stats["reingests"] += 1
+                current = vis["signature"]
+                print(f"  [{sh['name']}] scene re-ingested in {time.time()-t0:.1f}s "
+                      f"(culls {vis['hidden']})", flush=True)
+            dst = frame_path(f)
+            t1 = time.time()
+            try:
+                rep = kas.still(frame=f, backend="blender", camera=cam,
+                                samples=spec.render.samples,
+                                resolution=list(spec.render.resolution),
+                                out=str(RAW / f"tmp_{f:05d}.png"))
+                got = (rep.get("paths") or [None])[0]
+                if got and Path(got).exists():
+                    Path(got).replace(dst)
+                else:
+                    raise RuntimeError(f"no output: {str(rep)[:160]}")
+                dt = time.time() - t1
+                stats["render_seconds"] += dt
+                stats["n"] += 1
+                prog["frames"][str(f)] = {"seconds": round(dt, 2), "camera": cam,
+                                          "shot": sh["name"]}
+                prog["rendered"] = prog.get("rendered", 0) + 1
+                prog["seconds"] = round(prog.get("seconds", 0.0) + dt, 2)
+                save_progress(prog)
+                rate = stats["render_seconds"] / max(1, stats["n"])
+                left = len(pending) - stats["n"]
+                print(f"    f{f:4d} {sh['name'][:14]:<14s} {dt:5.1f}s | mean {rate:5.1f}s | "
+                      f"{stats['n']}/{len(pending)} | ~{rate*left/3600:.2f} h left", flush=True)
+            except Exception as exc:            # a single bad frame must not stop the picture
+                stats["failed"].append({"frame": f, "error": str(exc)[:200]})
+                print(f"    ! frame {f} failed: {str(exc)[:160]}", flush=True)
         save_progress(prog)
     stats["mean_seconds"] = round(stats["render_seconds"] / max(1, stats["n"]), 2)
     stats["note"] = note
@@ -248,8 +265,18 @@ def main() -> int:
         return 0
 
     if args.only:
-        a, b = (args.only.split("-") + [args.only])[:2]
-        frames = list(range(int(a), int(b) + 1))
+        # accept both a range (700-780) and an explicit list (40,816,1290) -- the anchors the
+        # look is tuned on are scattered across the picture, not contiguous
+        frames = []
+        for part in args.only.split(","):
+            part = part.strip()
+            if not part:
+                continue
+            if "-" in part:
+                a, b = (part.split("-") + [part])[:2]
+                frames.extend(range(int(a), int(b) + 1))
+            else:
+                frames.append(int(part))
     elif args.all:
         frames = list(range(1, lastlap.NFRAMES + 1))
     else:
