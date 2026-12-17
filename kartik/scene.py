@@ -237,9 +237,14 @@ def normalise_textures(textures, slots: Sequence[str]) -> dict:
                 pairs.append((k, {"kind": str(v)}))
     else:
         pairs = []
+        # A list of bare kind names ("textures": ["checker", "marble"]) has no slot to bind to.
+        # Rather than dropping all but the last, they are placed in a fixed order of appearance --
+        # colour, then roughness, then the two normal slots -- which is the order people mean it.
+        free = ["base_color", "roughness", "bump", "normal"]
         for t in (textures or []):
             if isinstance(t, str):
-                pairs.append(("base_color", {"kind": t}))
+                slot = free.pop(0) if free else "base_color"
+                pairs.append((slot, {"kind": t}))
                 continue
             if is_dataclass(t) and not isinstance(t, type):
                 t = asdict(t)
@@ -247,6 +252,8 @@ def normalise_textures(textures, slots: Sequence[str]) -> dict:
                 continue
             cfg = dict(t)
             slot = cfg.pop("slot", None) or cfg.get("type") or cfg.get("kind") or "base_color"
+            if "type" in cfg:
+                cfg.setdefault("kind", cfg["type"])
             pairs.append((str(slot), cfg))
     for slot, cfg in pairs:
         if slot not in slots:                       # tolerate the odd synonym, drop the nonsense

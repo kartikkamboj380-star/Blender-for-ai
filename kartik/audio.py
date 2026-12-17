@@ -134,12 +134,19 @@ def _lowpass(x: np.ndarray, cutoff: float, sr: int, order: float = 2.4) -> np.nd
 
 
 def _bandpass(x: np.ndarray, f0: float, q: float, sr: int) -> np.ndarray:
+    """Lorentzian band shaping with an enforced *minimum noise bandwidth*.
+
+    The textbook ``1 / (1 + |f/fc - fc/f| ** 2Q)`` form was tried and is wrong here: a narrow band
+    evaluated on a discrete rFFT grid can miss its own peak. At Q=4.5 around 2.8 kHz on a
+    12,000-sample buffer the nearest bin sits ~3 Hz off-centre, and a ninth-power skirt turns the
+    entire tyre squeal into 1e-34 of silence. Parameterising by width in hertz -- which is what a
+    stick-slip resonance actually has -- keeps the curve integrable however the bins fall.
+    """
     c = max(30.0, float(f0))
-    qq = max(0.3, float(q))
+    bw = max(60.0, c / max(0.3, float(q)))     # never narrower than 60 Hz, so a bin always lands
     def curve(f):
-        ff = np.maximum(f, 1e-6)
-        detune = ff / c - c / ff          # negative below the centre: the power must see magnitude
-        return 1.0 / (1.0 + np.abs(detune) ** (2 * qq))
+        d = (np.maximum(f, 0.0) - c) / bw
+        return 1.0 / (1.0 + d * d)
     return _fft_shape(x, curve)
 
 
@@ -205,7 +212,8 @@ def tyre_scrub(state, n: int, fps: float, sr: int, rng: np.random.Generator) -> 
     out = _bandpass(src, float(np.mean(f0)), 4.5, sr)
     # modulate per-sample so a chirping squeal tracks the corner rather than sitting on one note
     out = out * wobble
-    return out * level * 0.75
+    out = _norm(out, 0.85)
+    return out * level
 
 
 def wind(state, n: int, fps: float, sr: int, rng: np.random.Generator) -> np.ndarray:
@@ -397,7 +405,8 @@ def score(states: Sequence, shots: Sequence, crash: dict | None = None, *, fps: 
                gain=0.5, pan=0.25)
         sc.notes.append(f"impact keyed to frame {crash.get('frame')}")
 
-    for i, hz in enumerate(rotors):
+    rotor_list = [rotors] if isinstance(rotors, (int, float)) else list(rotors or ())
+    for i, hz in enumerate(rotor_list):
         sc.add(f"heli_{i}", _norm(heli_whump(float(hz), min(n, int(2.5 * sample_rate)),
                                           sample_rate, rng), 0.25),
                gain=0.28, pan=(-0.7 if i % 2 else 0.7))
