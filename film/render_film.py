@@ -121,6 +121,32 @@ def encode(fps: float = 24.0, audio: str | None = None, out_name: str = "billion
             "frames": len(frames), "source": str(src)}
 
 
+def build_audio(path: str | None = None, quality: float = 0.6) -> dict:
+    """Synthesise the soundtrack from the solved motion and write it as a WAV.
+
+    Nothing here is a stock loop: the engine tone is read off ``rpm``/``gear`` per frame, the
+    squeal from ``slip``, the rush from ``v``, and the impact from the event the solver recorded --
+    so the cut needs no relighting of the audio when the picture changes, and the licence position
+    is that the whole track is original to this repository (see AUDIO_LICENSES.md).
+    """
+    from kartik import audio as AUDIO
+
+    _spec, ctx = lastlap.build(lastlap.NFRAMES, quality)
+    sc = AUDIO.score(states=ctx["states"], shots=ctx["shots"], crash=ctx.get("crash") or {},
+                     fps=lastlap.FPS, model="pagani_huayra", hero_index=0,
+                     duration_frames=lastlap.NFRAMES, rotors=(11.0, 9.5, 10.2))
+    OUT.mkdir(parents=True, exist_ok=True)
+    dst = Path(path) if path else OUT / "lastlap_audio.wav"
+    mix = sc.mix()
+    AUDIO.write_wav(dst, mix, sc.sample_rate)
+    stem_dir = dst.parent / "stems"
+    for st in sc.stems:                                   # stems, so the mix can be redone offline
+        AUDIO.write_wav(stem_dir / f"{st.name}.wav", st.data * st.gain, sc.sample_rate)
+    return {"wav": str(dst), "seconds": round(len(mix) / sc.sample_rate, 2),
+            "peak": round(float(np.abs(mix).max()), 3), "stems": AUDIO.stem_report(sc),
+            "notes": sc.notes}
+
+
 def render(frames: list[int], per_shot_camera: dict[int, str], quality: float, resume: bool = True,
            note: str = "") -> dict:
     """Render a frame list in chronological order, re-ingesting the scene only when it changes.
@@ -235,7 +261,8 @@ def main() -> int:
     ap.add_argument("--encode", action="store_true", help="encode the graded frames")
     ap.add_argument("--quality", type=float, default=1.0)
     ap.add_argument("--no-resume", action="store_true")
-    ap.add_argument("--audio", type=str, default="")
+    ap.add_argument("--audio", type=str, default="",
+                    help="'auto' synthesises the track from the solved physics; or pass a WAV path")
     args = ap.parse_args()
 
     spec, ctx = lastlap.build(lastlap.NFRAMES, args.quality)
@@ -249,11 +276,20 @@ def main() -> int:
           "fstop": s["fstop"], "kind": s["kind"], "camera": f"cam_{s['name']}", "note": s["note"]}
          for s in ctx["shots"]], indent=2))
 
-    if args.post or args.encode:
+    if args.post or args.encode or args.audio:
+        wav = None
+        if args.audio:
+            # --audio auto  (or --audio '' ) synthesises the track from the physics; a path uses it
+            if args.audio.lower() in ("auto", "synth", "procedural"):
+                info = build_audio()
+                print(json.dumps({k: v for k, v in info.items() if k != "stems"}, indent=2))
+                wav = info["wav"]
+            else:
+                wav = args.audio
         if args.post:
             grade_existing()
         if args.encode:
-            print(json.dumps(encode(audio=args.audio or None), indent=2))
+            print(json.dumps(encode(audio=wav), indent=2))
         return 0
 
     if args.dailies:
