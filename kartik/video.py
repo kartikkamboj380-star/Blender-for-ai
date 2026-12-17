@@ -297,8 +297,11 @@ def _add_sound_strip(scene, editor, audio, first: int, fps: float,
     told which audio codec to use -- Blender leaves ``audio_codec`` at ``NONE`` by default, which
     writes a video-only stream no matter what strips exist.
 
-    Returns what was really applied; an empty dict means no audio will be in the file, and that is
-    always accompanied by a warning rather than silence.
+    Returns what was really applied. The contract is ``applied.get("codec")``: if there is no codec
+    key, no audio stream will exist in the output, and every path that gets there appends a warning
+    saying so — the diagnostics about the strip that *was* created stay in the dict, because "the
+    timeline has the sound but the encoder cannot write it" is a different failure from "no sound was
+    requested", and a caller reading a sidecar later should be able to tell them apart.
     """
     applied: dict = {}
     if editor is None:
