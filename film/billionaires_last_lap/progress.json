@@ -314,9 +314,14 @@
       "seconds": 13.28,
       "camera": "cam_A1_city_aerial",
       "shot": "A1_city_aerial"
+    },
+    "64": {
+      "seconds": 13.32,
+      "camera": "cam_A1_city_aerial",
+      "shot": "A1_city_aerial"
     }
   },
-  "seconds": 1082.27,
-  "rendered": 63,
+  "seconds": 1095.59,
+  "rendered": 64,
   "started": 1797512915.9440079
 }
