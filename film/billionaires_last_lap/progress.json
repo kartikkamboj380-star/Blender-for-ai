@@ -26,22 +26,22 @@
       "shot": "A1_city_aerial"
     },
     "6": {
-      "seconds": 7.99,
+      "seconds": 221.57,
       "camera": "cam_A1_city_aerial",
       "shot": "A1_city_aerial"
     },
     "7": {
-      "seconds": 8.16,
+      "seconds": 13.42,
       "camera": "cam_A1_city_aerial",
       "shot": "A1_city_aerial"
     },
     "8": {
-      "seconds": 8.22,
+      "seconds": 13.87,
       "camera": "cam_A1_city_aerial",
       "shot": "A1_city_aerial"
     },
     "9": {
-      "seconds": 7.5,
+      "seconds": 13.64,
       "camera": "cam_A1_city_aerial",
       "shot": "A1_city_aerial"
     },
@@ -56,12 +56,12 @@
       "shot": "A1_city_aerial"
     },
     "12": {
-      "seconds": 8.11,
+      "seconds": 13.16,
       "camera": "cam_A1_city_aerial",
       "shot": "A1_city_aerial"
     },
     "13": {
-      "seconds": 7.57,
+      "seconds": 13.11,
       "camera": "cam_A1_city_aerial",
       "shot": "A1_city_aerial"
     },
@@ -611,7 +611,7 @@
       "shot": "A2_drone_descend"
     },
     "123": {
-      "seconds": 9.29,
+      "seconds": 13.13,
       "camera": "cam_A2_drone_descend",
       "shot": "A2_drone_descend"
     },
@@ -741,7 +741,7 @@
       "shot": "A3_field_orbit"
     },
     "149": {
-      "seconds": 11.52,
+      "seconds": 13.99,
       "camera": "cam_A3_field_orbit",
       "shot": "A3_field_orbit"
     },
@@ -751,7 +751,7 @@
       "shot": "A3_field_orbit"
     },
     "151": {
-      "seconds": 8.47,
+      "seconds": 14.26,
       "camera": "cam_A3_field_orbit",
       "shot": "A3_field_orbit"
     },
@@ -761,7 +761,7 @@
       "shot": "A3_field_orbit"
     },
     "153": {
-      "seconds": 2461.81,
+      "seconds": 14.43,
       "camera": "cam_A3_field_orbit",
       "shot": "A3_field_orbit"
     },
@@ -771,7 +771,7 @@
       "shot": "A3_field_orbit"
     },
     "155": {
-      "seconds": 8.51,
+      "seconds": 14.37,
       "camera": "cam_A3_field_orbit",
       "shot": "A3_field_orbit"
     },
@@ -781,7 +781,7 @@
       "shot": "A3_field_orbit"
     },
     "157": {
-      "seconds": 9.26,
+      "seconds": 14.21,
       "camera": "cam_A3_field_orbit",
       "shot": "A3_field_orbit"
     },
@@ -876,7 +876,7 @@
       "shot": "A3_field_orbit"
     },
     "176": {
-      "seconds": 8.29,
+      "seconds": 14.1,
       "camera": "cam_A3_field_orbit",
       "shot": "A3_field_orbit"
     },
@@ -906,7 +906,7 @@
       "shot": "A3_field_orbit"
     },
     "182": {
-      "seconds": 13.39,
+      "seconds": 14.55,
       "camera": "cam_A3_field_orbit",
       "shot": "A3_field_orbit"
     },
@@ -916,42 +916,42 @@
       "shot": "A3_field_orbit"
     },
     "184": {
-      "seconds": 24.59,
+      "seconds": 14.72,
       "camera": "cam_A3_field_orbit",
       "shot": "A3_field_orbit"
     },
     "185": {
-      "seconds": 19.15,
+      "seconds": 14.63,
       "camera": "cam_A3_field_orbit",
       "shot": "A3_field_orbit"
     },
     "186": {
-      "seconds": 9.04,
+      "seconds": 14.97,
       "camera": "cam_A3_field_orbit",
       "shot": "A3_field_orbit"
     },
     "187": {
-      "seconds": 17.23,
+      "seconds": 14.31,
       "camera": "cam_A3_field_orbit",
       "shot": "A3_field_orbit"
     },
     "188": {
-      "seconds": 8.76,
+      "seconds": 14.81,
       "camera": "cam_A3_field_orbit",
       "shot": "A3_field_orbit"
     },
     "189": {
-      "seconds": 8.84,
+      "seconds": 14.69,
       "camera": "cam_A3_field_orbit",
       "shot": "A3_field_orbit"
     },
     "190": {
-      "seconds": 21.59,
+      "seconds": 14.85,
       "camera": "cam_A3_field_orbit",
       "shot": "A3_field_orbit"
     },
     "191": {
-      "seconds": 9.08,
+      "seconds": 14.42,
       "camera": "cam_A3_field_orbit",
       "shot": "A3_field_orbit"
     },
@@ -961,7 +961,7 @@
       "shot": "A3_field_orbit"
     },
     "193": {
-      "seconds": 11.1,
+      "seconds": 14.63,
       "camera": "cam_A3_field_orbit",
       "shot": "A3_field_orbit"
     },
@@ -996,7 +996,7 @@
       "shot": "A3_field_orbit"
     },
     "200": {
-      "seconds": 221.37,
+      "seconds": 220.03,
       "camera": "cam_C1_pagani_exhaust",
       "shot": "C1_pagani_exhaust"
     },
@@ -1231,7 +1231,7 @@
       "shot": "C1_pagani_exhaust"
     },
     "247": {
-      "seconds": 215.69,
+      "seconds": 224.98,
       "camera": "cam_C2_bugatti_lights",
       "shot": "C2_bugatti_lights"
     },
@@ -1671,7 +1671,7 @@
       "shot": "C3_lambo_wheel"
     },
     "335": {
-      "seconds": 219.17,
+      "seconds": 258.51,
       "camera": "cam_C4_ferrari_paint",
       "shot": "C4_ferrari_paint"
     },
@@ -1711,7 +1711,7 @@
       "shot": "C4_ferrari_paint"
     },
     "343": {
-      "seconds": 11.84,
+      "seconds": 13.22,
       "camera": "cam_C4_ferrari_paint",
       "shot": "C4_ferrari_paint"
     },
@@ -1881,7 +1881,7 @@
       "shot": "C4_ferrari_paint"
     },
     "377": {
-      "seconds": 209.16,
+      "seconds": 263.65,
       "camera": "cam_C5_mclaren_canopy",
       "shot": "C5_mclaren_canopy"
     },
@@ -2081,7 +2081,7 @@
       "shot": "C5_mclaren_canopy"
     },
     "417": {
-      "seconds": 222.4,
+      "seconds": 260.79,
       "camera": "cam_C6_jesko_wing",
       "shot": "C6_jesko_wing"
     },
@@ -4256,7 +4256,7 @@
       "shot": "X3_roll"
     }
   },
-  "seconds": 14792.24,
-  "rendered": 851,
+  "seconds": 17225.61,
+  "rendered": 883,
   "started": 1797512915.9440079
 }

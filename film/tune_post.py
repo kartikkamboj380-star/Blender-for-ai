@@ -33,6 +33,33 @@ import render_film as R  # noqa: E402
 
 RAW = os.path.join(R.RAW, "frame_{:05d}.png")
 PROBE = [40, 377, 455, 700, 816]      # aerial, control, low wide, pre-impact, impact
+SIZE = (1280, 720)
+
+# Only frames at the film's real resolution may be measured. Until the geometry was pinned the
+# renderer emitted 640x360 and 1152x648 frames among the 720p ones, and bloom radius, grain size
+# and the denoiser are all denominated in pixels — averaging across them produced a number that
+# described no frame that exists. Measuring the wrong thing is worse than measuring nothing.
+def probe_frames():
+    out = []
+    for f in PROBE:
+        path = RAW.format(f)
+        if not os.path.exists(path):
+            continue
+        with Image.open(path) as im:
+            if im.size != SIZE:
+                print(f"  (skipping f{f}: {im.size[0]}x{im.size[1]}, not the pinned resolution)")
+                continue
+            out.append(f)
+    if not out:
+        # fall back to whatever uniform frames are on disk, oldest first
+        import glob
+        for path in sorted(glob.glob(os.path.join(R.RAW, "frame_*.png"))):
+            with Image.open(path) as im:
+                if im.size == SIZE:
+                    out.append(int(os.path.basename(path)[6:11]))
+            if len(out) >= 5:
+                break
+    return out
 
 
 def variants():
@@ -61,13 +88,13 @@ def variants():
     yield "filmic_-1.0_hicut", tm("filmic", -1.0, highlights=[0.86, 0.84, 0.80], pivot=0.32)
 
 
+FRAMES = probe_frames()
+
+
 def measure(mut):
     m, lo, tp, p95, cl, sat, per = [], [], [], [], [], [], []
-    for f in PROBE:
-        path = RAW.format(f)
-        if not os.path.exists(path):
-            continue
-        img = np.asarray(Image.open(path).convert("RGB"), np.float32) / 255.0
+    for f in FRAMES:
+        img = np.asarray(Image.open(RAW.format(f)).convert("RGB"), np.float32) / 255.0
         out = POST.process(img, mut(R.post_spec_for(f)))
         lum, mx, mn = out.mean(2), out.max(2), out.min(2)
         mask = lum > 0.05
@@ -100,11 +127,8 @@ def main(argv=None):
               + " ".join(f"{v:.2f}" for v in per))
         if args.save == name:
             os.makedirs("out/look", exist_ok=True)
-            for f in PROBE:
-                path = RAW.format(f)
-                if not os.path.exists(path):
-                    continue
-                img = np.asarray(Image.open(path).convert("RGB"), np.float32) / 255.0
+            for f in FRAMES:
+                img = np.asarray(Image.open(RAW.format(f)).convert("RGB"), np.float32) / 255.0
                 out = POST.process(img, mut(R.post_spec_for(f)))
                 Image.fromarray((np.clip(out, 0, 1) * 255.0 + 0.5).astype(np.uint8)).save(
                     f"out/look/tuned_{name}_{f:05d}.png")

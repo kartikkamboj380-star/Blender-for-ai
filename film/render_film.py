@@ -51,21 +51,74 @@ POST_SPEC = {
          "pivot": 0.42, "bleach": 0.06, "shadows": [0.012, 0.016, 0.030],
          "highlights": [1.03, 1.00, 0.94]},
         {"stage": "vignette", "strength": 0.30, "radius": 0.72, "softness": 0.7},
-        {"stage": "aberration", "amount": 0.0016, "radial": True},
+        # ±1.6 px of radial CA read as coloured fringing on lamp edges at this resolution -- the
+        # drone descent came back with magenta blobs where headlamps met the denoiser. Half as much
+        # keeps the lens character without painting the frame.
+        {"stage": "aberration", "amount": 0.0010, "radial": True},
         {"stage": "sharpen", "amount": 0.32, "radius": 1.1},
         {"stage": "grain", "amount": 0.030, "size": 1.0, "luminance_modulated": True},
     ],
 }
 
 
-def post_spec_for(frame: int) -> dict:
-    """Same chain every frame; only the grain seed advances, so the grain flickers
-    like film instead of sitting on the image as a fixed pattern."""
+#: the median display luminance a night shot should sit at. Measured on the picture as rendered,
+#: the shots span 0.16 (L3 heli tracking) to 0.74 (C3 wheel macro) -- 2.2 stops apart, because one
+#: global EV was asked to serve both a 232 m aerial and a lens-length beauty pass on chrome.
+GRADE_TARGET_MEDIAN = float(os.environ.get("GRADE_TARGET", "0.21"))
+GRADE_EV_CLAMP = (-2.2, 0.35)
+
+
+def post_spec_for(frame: int, ev: float = 0.0) -> dict:
+    """The one chain, per frame: exposure first, then the look.
+
+    Only the grain seed advances between frames (so grain flickers like film instead of sitting on
+    the image as a fixed pattern), and ``ev`` is constant *within a shot* -- it comes from
+    :func:`shot_exposures`, never from the frame itself, because a level that moves frame to frame
+    reads as breathing.
+    """
     cfg = json.loads(json.dumps(POST_SPEC))
-    for st in cfg["stages"]:
+    stages = cfg["stages"]
+    if abs(float(ev)) > 1e-6:
+        stages.insert(0, {"stage": "expose", "ev": float(ev), "roll": "none"})
+    for st in stages:
         if isinstance(st, dict) and st.get("stage") == "grain":
             st["seed"] = frame
-    return cfg
+    return {"stages": stages}
+
+
+def shot_exposures(frames: list[int] | None = None) -> dict[int, float]:
+    """Match the shots by measuring them, the way a colourist matches a reel.
+
+    Reads each raw frame's median luminance, takes the *median across the shot* (an outlier frame --
+    the fireball, a headlamp into lens -- must not move a whole shot's level), and converts the
+    distance to the target into stops. Frames are read twice overall, which costs ~25 s against a
+    40-minute grade, and in exchange every shot in the cut sits at the same black level.
+
+    Returns {frame: ev}. Clamped: post is allowed to pull an over-lit beauty pass down, and lift a
+    shot that came back under, but not to invent two stops of light that were never rendered.
+    """
+    shots_path = ROOT / "shots.json"
+    if not shots_path.exists():
+        return {}
+    paths = (sorted(RAW.glob("frame_*.png")) if frames is None
+             else [RAW / f"frame_{f:05d}.png" for f in frames])
+    med: dict[int, float] = {}
+    for p in paths:
+        if not p.exists():
+            continue
+        a = np.asarray(Image.open(p).convert("RGB"), np.float32) / 255.0
+        med[int(p.stem.split("_")[1])] = float(np.median(a.mean(2)))
+    out: dict[int, float] = {}
+    lo, hi = GRADE_EV_CLAMP
+    for s in json.loads(shots_path.read_text()):
+        ns = [n for n in range(int(s["first"]), int(s["last"]) + 1) if n in med]
+        if not ns:
+            continue
+        m = float(np.median([med[n] for n in ns]))
+        ev = max(lo, min(hi, math.log2(GRADE_TARGET_MEDIAN / max(m, 1e-3))))
+        for n in ns:
+            out[n] = round(ev, 3)
+    return out
 
 
 def load_progress() -> dict:
@@ -85,9 +138,37 @@ def frame_path(frame: int, folder: Path = RAW) -> Path:
     return folder / f"frame_{frame:05d}.png"
 
 
+def chain_id() -> str:
+    """Fingerprint of everything that decides the look: the stage chain, the match target, the clamp.
+
+    The skip-if-mtime rule below is what makes re-grading cheap, and it is also a trap: grade the
+    reel, change the grade, and every existing frame is silently *kept* — the encoder then mixes two
+    looks in one file and nothing says so. The fingerprint is stored next to the graded frames, and a
+    mismatch throws the whole set away rather than trusting a timestamp.
+    """
+    import hashlib
+
+    blob = json.dumps({"post": POST_SPEC, "target": GRADE_TARGET_MEDIAN,
+                       "clamp": GRADE_EV_CLAMP}, sort_keys=True)
+    return hashlib.sha1(blob.encode()).hexdigest()[:12]
+
+
 def grade_existing(seed_base: int = 0) -> int:
     """Run the declarative post chain over the raw frames and write the graded set."""
     FIN.mkdir(parents=True, exist_ok=True)
+    stamp = FIN / "chain.json"
+    here = chain_id()
+    stale = stamp.exists() and stamp.read_text().strip() != here
+    if stale:
+        removed = 0
+        for old in FIN.glob("frame_*.png"):
+            old.unlink()
+            removed += 1
+        print(f"post chain changed ({stamp.read_text().strip()} -> {here}): "
+              f"discarded {removed} stale graded frames")
+    stamp.write_text(here + "\n")
+
+    evs = shot_exposures()
     n = 0
     t0 = time.time()
     for src in sorted(RAW.glob("frame_*.png")):
@@ -97,10 +178,11 @@ def grade_existing(seed_base: int = 0) -> int:
             n += 1
             continue
         img = np.asarray(Image.open(src).convert("RGB"), np.float32) / 255.0
-        out = POST.process(img, post_spec_for(frame + seed_base))
+        out = POST.process(img, post_spec_for(frame + seed_base, evs.get(frame, 0.0)))
         Image.fromarray((np.clip(out, 0, 1) * 255.0 + 0.5).astype(np.uint8)).save(dst)
         n += 1
-    print(f"graded {n} frames in {time.time()-t0:.1f}s -> {FIN}")
+    print(f"graded {n} frames in {time.time()-t0:.1f}s -> {FIN} "
+          f"(chain {here}, {len(set(evs.values()))} distinct shot levels)")
     return n
 
 
