@@ -223,10 +223,22 @@ class Pipeline:
         # matters more than honouring an exact percentage number.
         want_px = max(1, int(job.resolution[0]) * int(job.resolution[1]))
         planned_px = int(pl.get("pixels", want_px) or want_px)
-        pct = 100 if planned_px >= want_px else max(10, int(round(100.0 * math.sqrt(planned_px / want_px))))
+        # *Whether* the plan may move the geometry is the caller's decision, not the plan's. Scaling
+        # pixels to fit RAM is right for a single preview and wrong for a sequence: frames that change
+        # size cannot be encoded at all, and pixel-denominated post (bloom radius, grain size) reads
+        # them as different pictures. Small-purpose jobs still cap themselves below; samples always
+        # yield, because that is the lever that costs time rather than geometry.
+        allow_scale = bool(getattr(job.spec.render, "auto_resolution", False))
+        pct = 100 if (planned_px >= want_px or not allow_scale) else \
+            max(10, int(round(100.0 * math.sqrt(planned_px / want_px))))
         width = max(16, int(round(job.resolution[0] * pct / 100)))
         height = max(16, int(round(job.resolution[1] * pct / 100)))
         samples = int(pl.get("samples", job.samples) or job.samples)
+        if not allow_scale and planned_px < want_px:
+            report.warnings.append(
+                f"memory plan priced {planned_px:,} px for a {want_px:,} px frame; geometry pinned "
+                f"(spec.render.auto_resolution=False), samples reduced to {samples} -- budget "
+                f"{budget.ram_mb:.0f} MB")
         if job.mode == "thumbnail":
             cap = (1280, 720) if explicit_res else (320, 180)
             width, height = min(width, cap[0]), min(height, cap[1])
