@@ -373,6 +373,24 @@ def _s_near(route: Route, x: float, y: float) -> float:
 
 
 # --------------------------------------------------------------------------- materials
+def _window_grid(scale: float, mortar: float, seed_off: int = 0) -> list:
+    """An emissive mask that makes a tower read as a building rather than a glowing box.
+
+    ``brick`` is used as a window lattice -- one cell is one pane -- and ``mortar`` is really a
+    duty cycle: how much of the wall is spandrel (dark structure) instead of glass. Real office
+    towers sit near 10-20 % lit at night, so ``mortar=0.86`` leaves 14 % of the surface emitting.
+    The compiler feeds ``scale`` to a Texture Coordinate -> Mapping node, so with 1 unit = 1 m a
+    value of 0.48 puts a pane roughly every 2 m: readable in an aerial, not a billboard close up.
+    Because this sits in the ``emission`` slot it *gates* Emission Strength -- the facade only
+    lights where the pattern says a window is.
+    """
+    return [{"slot": "emission", "kind": "brick", "scale": scale, "mortar": mortar,
+             "offset": 0.5, "bias": 0.085, "brick_width": 1.0,
+             "brick_color": [1.0, 1.0, 1.0], "mortar_color": [0.0, 0.0, 0.0],
+             "color1": [1.0, 1.0, 1.0], "color2": [0.86, 0.80, 0.70],
+             "coords": "object", "seed": seed_off, "brightness": 0.12}]
+
+
 def city_materials(spec: SceneSpec) -> dict[str, str]:
     """Every surface the film needs, tuned for wet night streets under AgX."""
     n = {}
@@ -393,25 +411,27 @@ def city_materials(spec: SceneSpec) -> dict[str, str]:
                          textures=[{"slot": "bump", "kind": "perlin", "scale": 3.0, "detail": 3.0}])
     n["steel_rail"] = _mat(spec, "guardrail", preset="brushed_steel", base_color="#7e858d",
                            metallic=1.0, roughness=0.42, anisotropic=0.55)
-    n["glass_tower"] = _mat(spec, "tower_glass", base_color="#0a1017", metallic=0.72,
-                            roughness=0.16, specular=0.7, ior=1.52, coat=0.35, coat_roughness=0.09,
-                            emission_color="#ffd9a0", emission_strength=34.0,
-                            textures=[{"slot": "emission", "kind": "brick", "scale": 0.30,
-                                       "mortar": 0.86, "offset": 0.5,
-                                       "brick_color": [1.0, 1.0, 1.0], "mortar_color": [0.0, 0.0, 0.0],
-                                       "coords": "object"},
-                                      {"slot": "roughness", "kind": "perlin", "scale": 0.6,
-                                       "detail": 2.0, "contrast": 0.8}])
+    # Towers are the biggest light source in the frame by an order of magnitude -- 12 M m^2 of
+    # facade against a 78-light rig -- so they have to behave like buildings, not like lamps.
+    # Two rules, both learned the hard way from photometry: the glass must stay *dark and rough*
+    # (mirror-bright curtain walls hoover up every streetlamp and neon sign and turn the whole
+    # lower frame into white mush), and the emission must be *masked* to a window lattice. The
+    # mask multiplies the material's Emission Strength, so `emission_strength` below is the
+    # brightest pane and film/photometrics.py decides how much of the wall reaches it.
+    n["glass_tower"] = _mat(spec, "tower_glass", base_color="#0a1016", metallic=0.10,
+                            roughness=0.34, specular=0.4, ior=1.52, coat=0.25, coat_roughness=0.15,
+                            emission_color="#ffd9a0", emission_strength=12.0,
+                            textures=_window_grid(0.48, 0.86) +
+                                    [{"slot": "roughness", "kind": "perlin", "scale": 0.6,
+                                      "detail": 2.0, "contrast": 0.8}])
     n["stone_tower"] = _mat(spec, "tower_stone", preset="concrete", base_color="#141821",
-                            metallic=0.35, roughness=0.34, emission_color="#c6d8ff",
+                            metallic=0.12, roughness=0.62, emission_color="#bcd6ff",
                             emission_strength=12.0,
-                            textures=[{"slot": "emission", "kind": "checker", "scale": 0.36,
-                                       "coords": "object", "contrast": 1.0},
-                                      {"slot": "bump", "kind": "stucci", "scale": 2.4, "detail": 3.0}])
-    n["dark_tower"] = _mat(spec, "tower_dark", base_color="#05070b", metallic=0.55, roughness=0.22,
-                           emission_color="#8fb7ff", emission_strength=26.0,
-                           textures=[{"slot": "emission", "kind": "brick", "scale": 0.22,
-                                      "mortar": 0.62, "coords": "object"}])
+                            textures=_window_grid(0.42, 0.88, seed_off=11) +
+                                    [{"slot": "bump", "kind": "stucci", "scale": 2.4, "detail": 3.0}])
+    n["dark_tower"] = _mat(spec, "tower_dark", base_color="#05070b", metallic=0.20, roughness=0.52,
+                           emission_color="#a8c8ff", emission_strength=12.0,
+                           textures=_window_grid(0.36, 0.90, seed_off=23))
     n["lamp_head"] = _mat(spec, "streetlamp_head", base_color="#141518", metallic=0.7,
                           roughness=0.4, emission_color="#ffdca8", emission_strength=1500.0)
     n["lamp_pole"] = _mat(spec, "lamp_pole", preset="brushed_steel", base_color="#2b2e33",
