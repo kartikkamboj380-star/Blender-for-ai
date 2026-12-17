@@ -269,9 +269,54 @@
       "seconds": 13.67,
       "camera": "cam_A1_city_aerial",
       "shot": "A1_city_aerial"
+    },
+    "55": {
+      "seconds": 14.26,
+      "camera": "cam_A1_city_aerial",
+      "shot": "A1_city_aerial"
+    },
+    "56": {
+      "seconds": 13.32,
+      "camera": "cam_A1_city_aerial",
+      "shot": "A1_city_aerial"
+    },
+    "57": {
+      "seconds": 13.21,
+      "camera": "cam_A1_city_aerial",
+      "shot": "A1_city_aerial"
+    },
+    "58": {
+      "seconds": 13.25,
+      "camera": "cam_A1_city_aerial",
+      "shot": "A1_city_aerial"
+    },
+    "59": {
+      "seconds": 13.04,
+      "camera": "cam_A1_city_aerial",
+      "shot": "A1_city_aerial"
+    },
+    "60": {
+      "seconds": 13.06,
+      "camera": "cam_A1_city_aerial",
+      "shot": "A1_city_aerial"
+    },
+    "61": {
+      "seconds": 13.39,
+      "camera": "cam_A1_city_aerial",
+      "shot": "A1_city_aerial"
+    },
+    "62": {
+      "seconds": 13.2,
+      "camera": "cam_A1_city_aerial",
+      "shot": "A1_city_aerial"
+    },
+    "63": {
+      "seconds": 13.28,
+      "camera": "cam_A1_city_aerial",
+      "shot": "A1_city_aerial"
     }
   },
-  "seconds": 962.26,
-  "rendered": 54,
+  "seconds": 1082.27,
+  "rendered": 63,
   "started": 1797512915.9440079
 }
