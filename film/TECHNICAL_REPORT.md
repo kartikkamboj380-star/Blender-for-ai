@@ -65,7 +65,8 @@ film/render_film.py        chronological renderer, resume by file existence, pro
         ↓  kartik/studio.py → kartik/ai/commands.py → kartik/pipeline.py
 kartik/backends/blender.py compile_scene(): objects, lights, cameras, materials → bpy + Cycles
         ↓
-frames_raw/*.png → grade_existing() (kartik/post) → encode() (ffmpeg libx264) → mux (kartik/audio)
+frames_raw/*.png → grade_existing() (kartik/post) → encode() (libx264 + AAC via ffmpeg, or
+Blender's libav for silent video — see §5)
 ```
 
 Because everything is derived from one spec, a look change is a *parameter* change: no manual
@@ -248,9 +249,24 @@ instead of boiling): bloom (threshold 0.72, radius 14, intensity 0.30) → teal-
 grade → vignette → radial chromatic aberration → sharpen → grain. Frames are graded from the raw
 PNGs, so a grade change costs seconds and never touches the render budget.
 
-**Encode.** `ffmpeg libx264 -preset slow -crf 17 -pix_fmt yuv420p -profile:v high -level 4.1
--movflags +faststart`, 24 fps, with the soundtrack muxed using `-c:v copy` so an audio change is
-free.
+**Encode.** KAS's own docs say there is no `ffmpeg` binary in the target environment — and the
+first `encode()` written here shelled out to one anyway, which would have failed at the last step
+of a six-hour render. Encoders are now resolved in order: `ffmpeg` on PATH, else the static binary
+shipped by the `imageio-ffmpeg` wheel (pip works where apt does not), else Blender's bundled libav.
+Blender's libav was **verified writing the picture** — H.264 in MP4, 1280×720, no system ffmpeg —
+but this build is **compiled without Audaspace**: `new_sound()` raises `Error: Blender compiled
+without Audaspace support`, the VSE has nothing to mix down, and a Blender encode of the film is
+necessarily silent. That exposed a second, worse bug: `video.encode_sequence(..., audio=…)` accepted
+an audio path and dropped it on the floor in the libav branch — only the system-ffmpeg branch
+honoured it — so the engine returned a *silent* MP4 with a success status. It now places the strip,
+picks an audio codec against the live RNA enums, and warns loudly when either is impossible.
+
+Bitrates are measured, not assumed. The grade adds 0.030 film grain over near-black, the most
+expensive content H.264 knows: an unconstrained `-crf 17` pass came out at 38 Mbps, ≈285 MB for
+60 s. So the archive master is `-crf 19 -maxrate 12M -bufsize 24M` (≈2.0 MB/s) and the delivery copy
+`-crf 21 -maxrate 9M` (≈69 MB including the 192 kbit AAC track). `-pix_fmt yuv420p -profile:v high
+-level 4.1 -movflags +faststart`, 24 fps, with the soundtrack muxed in the same pass — the
+`-c:v copy` route in `audio.mux()` is kept for when only the mix changes.
 
 ---
 
@@ -273,10 +289,13 @@ Two defects were caught by the new tests rather than by listening:
 
 ## 7. Test suite and repository state
 
-`293` tests pass: the 270-test engine baseline (re-run after every core edit in this work) plus 23
-new tests in `tests/test_textures.py` and `tests/test_audio.py` that pin the defects above —
-including `test_signature_ignores_camera_but_not_visibility`, which is the regression guard for the
-1.6 h of render time recovered here.
+`293 passed in 198.80s`: the 270-test engine baseline plus 23 new tests in
+`tests/test_textures.py` and `tests/test_audio.py` that pin the defects above — including
+`test_signature_ignores_camera_but_not_visibility`, the regression guard for the 1.6 h of render time
+recovered here. That run was made *after* the encode-path rewrite in §5 and the `_bandpass` fix in
+§6, on the same machine while the picture was rendering, so the number includes both engine changes
+rather than predating them. (The 198 s, against 154 s measured on an idle machine, is the render
+competing for the same two cores — the suite is not slower, the box is busy.)
 
 ```
 film/
@@ -296,6 +315,19 @@ film/
 * **No dialogue, no music.** The soundtrack is an effects bed only.
 * **720p CPU Cycles.** A funded pass would render 4K EXR with AOVs (the backend already supports
   depth/normal/emission/AO passes) and composite, rather than grading 8-bit PNGs.
+* **No `ffmpeg` binary exists in this environment and `apt` is blocked**, and the Blender that
+  renders the film is **compiled without Audaspace** — measured, not assumed:
+  `sequence_editor.sequences.new_sound()` raises `Error: Blender compiled without Audaspace support`.
+  Blender's libav writes the video fine (verified: H.264 in MP4 at 1280×720 with no system ffmpeg) but
+  *cannot* write this soundtrack, so the mux depends on the `imageio-ffmpeg` wheel. On a machine with
+  neither, `encode()` still delivers a correct picture and says `"silent": true` rather than shipping
+  a silent file as if it were finished.
+* **The film is rate-limited by its own grade.** 0.030 film grain over near-black is the most
+  expensive content H.264 has to represent; an unconstrained CRF 17 pass measured 38 Mbps ≈ 285 MB for
+  60 s. The delivery copy trades ~2 Mbps of headroom for a file small enough to send, so the uploaded
+  version is *not* bit-for-bit the master.
+* **Score and dialogue are absent by design** (see §2 of `AUDIO_LICENSES.md` for the clearance table a
+  licensed track would have to fill); the mix is diegetic only.
 * **`clamp_direct = 8.0 / clamp_indirect = 4.0`** suppresses the fireball's hottest cores; without
   the clamp the headlamp and spark materials blow out the denoiser.
 * **The solver saturates at `v_hi = 95 m/s`**, hence the 27-frame late finish in §3.
@@ -320,11 +352,13 @@ per-shot exposure instead of one global EV, and 10-bit EXR intermediates with a 
 ```bash
 ./install.sh                                   # Blender bpy wheel + numpy + PIL, then:
 ./run.sh doctor                                # what is live on this machine (Cycles/CPU: yes)
+pip install -r film/requirements.txt           # imageio-ffmpeg: the film's only extra dependency
 
 .venv/bin/python film/check_framing.py         # the framing gate: 26 shots, 0 problems
 .venv/bin/python film/render_film.py --dailies # one frame per shot + a contact sheet
 .venv/bin/python film/render_film.py --all     # the picture (~5.6 h on 2 cores, resumable)
-.venv/bin/python film/render_film.py --audio auto
+.venv/bin/python film/contacts.py --cell 288   # dailies from frames on disk, render-free
+.venv/bin/python film/autofinish.py            # wait, grade, encode, self-size; unattended
 .venv/bin/python film/render_film.py --post --encode --audio auto
-.venv/bin/python -m pytest -q                  # 293 tests
+.venv/bin/python -m pytest -q                  # the full suite
 ```

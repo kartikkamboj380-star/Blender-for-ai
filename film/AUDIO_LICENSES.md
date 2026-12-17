@@ -82,7 +82,18 @@ Rules applied to this project:
 .venv/bin/python film/render_film.py --post --encode --audio path/to/track.wav
 ```
 
-Muxing copies the video stream (`-c:v copy`), so a licence change never costs a re-render.
+`audio.mux()` copies the video stream (`-c:v copy`), so a licence change never costs a re-render —
+one swap of the audio track inside an existing MP4, seconds instead of hours.
+
+Two environment facts belong in the record here, because they decide *how* the soundtrack can reach
+the picture. There is no `ffmpeg` binary on the machine this film was mixed on and `apt` is blocked;
+and the Blender used as render backend is **compiled without Audaspace**, so `new_sound()` raises and
+the VSE cannot carry a WAV at any sample rate. Blender's bundled libav encodes video perfectly well —
+that path is verified, H.264 in MP4 — it simply has no way to include this mix. So the mux is done by
+a real encoder: `ffmpeg` from PATH if present, otherwise the static binary the `imageio-ffmpeg` wheel
+installs (`pip install -r film/requirements.txt`). Where neither exists, `mux()` returns a dict
+explaining that the WAV must ship alongside the video, instead of failing with a bare
+`FileNotFoundError` or quietly producing a silent deliverable.
 
 ---
 

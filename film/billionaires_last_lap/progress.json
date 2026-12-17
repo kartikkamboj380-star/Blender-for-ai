@@ -624,9 +624,244 @@
       "seconds": 13.12,
       "camera": "cam_A2_drone_descend",
       "shot": "A2_drone_descend"
+    },
+    "126": {
+      "seconds": 12.9,
+      "camera": "cam_A2_drone_descend",
+      "shot": "A2_drone_descend"
+    },
+    "127": {
+      "seconds": 12.84,
+      "camera": "cam_A2_drone_descend",
+      "shot": "A2_drone_descend"
+    },
+    "128": {
+      "seconds": 12.9,
+      "camera": "cam_A2_drone_descend",
+      "shot": "A2_drone_descend"
+    },
+    "129": {
+      "seconds": 12.65,
+      "camera": "cam_A2_drone_descend",
+      "shot": "A2_drone_descend"
+    },
+    "130": {
+      "seconds": 13.0,
+      "camera": "cam_A2_drone_descend",
+      "shot": "A2_drone_descend"
+    },
+    "131": {
+      "seconds": 13.22,
+      "camera": "cam_A2_drone_descend",
+      "shot": "A2_drone_descend"
+    },
+    "132": {
+      "seconds": 13.26,
+      "camera": "cam_A2_drone_descend",
+      "shot": "A2_drone_descend"
+    },
+    "133": {
+      "seconds": 12.76,
+      "camera": "cam_A2_drone_descend",
+      "shot": "A2_drone_descend"
+    },
+    "134": {
+      "seconds": 12.67,
+      "camera": "cam_A2_drone_descend",
+      "shot": "A2_drone_descend"
+    },
+    "135": {
+      "seconds": 12.75,
+      "camera": "cam_A2_drone_descend",
+      "shot": "A2_drone_descend"
+    },
+    "136": {
+      "seconds": 12.7,
+      "camera": "cam_A2_drone_descend",
+      "shot": "A2_drone_descend"
+    },
+    "137": {
+      "seconds": 13.03,
+      "camera": "cam_A2_drone_descend",
+      "shot": "A2_drone_descend"
+    },
+    "138": {
+      "seconds": 13.1,
+      "camera": "cam_A2_drone_descend",
+      "shot": "A2_drone_descend"
+    },
+    "139": {
+      "seconds": 12.78,
+      "camera": "cam_A2_drone_descend",
+      "shot": "A2_drone_descend"
+    },
+    "140": {
+      "seconds": 12.87,
+      "camera": "cam_A2_drone_descend",
+      "shot": "A2_drone_descend"
+    },
+    "141": {
+      "seconds": 13.61,
+      "camera": "cam_A2_drone_descend",
+      "shot": "A2_drone_descend"
+    },
+    "142": {
+      "seconds": 13.56,
+      "camera": "cam_A2_drone_descend",
+      "shot": "A2_drone_descend"
+    },
+    "143": {
+      "seconds": 13.74,
+      "camera": "cam_A2_drone_descend",
+      "shot": "A2_drone_descend"
+    },
+    "144": {
+      "seconds": 13.58,
+      "camera": "cam_A2_drone_descend",
+      "shot": "A2_drone_descend"
+    },
+    "145": {
+      "seconds": 13.21,
+      "camera": "cam_A2_drone_descend",
+      "shot": "A2_drone_descend"
+    },
+    "146": {
+      "seconds": 13.96,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "147": {
+      "seconds": 21.36,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "148": {
+      "seconds": 24.66,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "149": {
+      "seconds": 11.52,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "150": {
+      "seconds": 20.58,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "151": {
+      "seconds": 8.47,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "152": {
+      "seconds": 21.14,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "153": {
+      "seconds": 2461.81,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "154": {
+      "seconds": 21.45,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "155": {
+      "seconds": 8.51,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "156": {
+      "seconds": 24.95,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "157": {
+      "seconds": 9.26,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "158": {
+      "seconds": 19.01,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "159": {
+      "seconds": 13.69,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "160": {
+      "seconds": 14.0,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "161": {
+      "seconds": 13.62,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "162": {
+      "seconds": 13.54,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "163": {
+      "seconds": 13.54,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "164": {
+      "seconds": 14.75,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "165": {
+      "seconds": 13.74,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "166": {
+      "seconds": 14.1,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "167": {
+      "seconds": 13.85,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "168": {
+      "seconds": 13.67,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "169": {
+      "seconds": 13.59,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "170": {
+      "seconds": 13.81,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "171": {
+      "seconds": 13.73,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "172": {
+      "seconds": 13.73,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
     }
   },
-  "seconds": 1937.58,
-  "rendered": 125,
+  "seconds": 5058.75,
+  "rendered": 172,
   "started": 1797512915.9440079
 }

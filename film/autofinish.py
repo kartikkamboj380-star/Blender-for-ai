@@ -31,20 +31,53 @@ RENDER_MATCH = "render_film.py --all"
 
 
 def render_running() -> bool:
-    """Is the picture still rendering? (ctypes backend: it is the driver process itself.)"""
-    out = subprocess.run(["pgrep", "-f", RENDER_MATCH], capture_output=True, text=True).stdout
-    pids = [p for p in out.split() if p and p != str(os.getpid())]
-    return bool(pids)
+    """Is the picture still rendering? (ctypes backend: the driver process *is* the renderer.)
+
+    Matched on the command line, so a shell wrapper that merely *mentions* the string must not be
+    counted as a live render — otherwise this loop waits for a process that has already exited and
+    the film never finishes encoding. Only a python interpreter running render_film.py counts.
+    """
+    out = subprocess.run(["pgrep", "-af", RENDER_MATCH], capture_output=True, text=True).stdout
+    me = os.getpid()
+    for line in out.splitlines():
+        pid, _, cmd = line.partition(" ")
+        if not pid.isdigit() or int(pid) == me:
+            continue
+        if "python" in cmd.split("render_film.py")[0].lower():
+            return True
+    return False
 
 
-def wait_for_picture(interval: float = 30.0, max_hours: float = 12.0) -> dict:
+def wait_for_picture(interval: float = 30.0, max_hours: float = 12.0,
+                     stall_minutes: float = 20.0) -> dict:
+    """Block until the render is done, dead, or stuck.
+
+    A dead renderer is normal. A *stalled* one — alive, holding 1.9 GB, writing nothing — is the
+    failure worth guarding for, because without it this script waits out its whole budget and
+    delivers nothing while frames sit ungraded on disk. The picture is resumable, so grading and
+    encoding whatever landed is always the better outcome.
+    """
     t0 = time.time()
-    while render_running():
+    last_count, last_move = -1, time.time()
+    while True:
+        count = len(list(R.RAW.glob("frame_*.png")))
+        if count != last_count:
+            last_count, last_move = count, time.time()
+        if not render_running():
+            reason = "render process exited"
+            break
+        if count >= TOTAL:
+            reason = "picture complete"
+            break
+        if time.time() - last_move > stall_minutes * 60:
+            reason = f"stalled: no new frame for {stall_minutes:.0f} min"
+            break
         if time.time() - t0 > max_hours * 3600:
+            reason = f"gave up after {max_hours:.0f} h"
             break
         time.sleep(interval)
     raw = len(list(R.RAW.glob("frame_*.png")))
-    return {"rendered": raw, "expected": TOTAL, "complete": raw >= TOTAL,
+    return {"rendered": raw, "expected": TOTAL, "complete": raw >= TOTAL, "reason": reason,
             "waited_hours": round((time.time() - t0) / 3600, 2)}
 
 
