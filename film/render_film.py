@@ -16,6 +16,7 @@ import argparse
 import json
 import math
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -40,6 +41,7 @@ RAW = ROOT / "frames_raw"
 FIN = ROOT / "frames"
 OUT = ROOT / "out"
 PROGRESS = ROOT / "progress.json"
+PLAN = ROOT / "plan.json"
 
 POST_SPEC = {
     "stages": [
@@ -102,7 +104,40 @@ def grade_existing(seed_base: int = 0) -> int:
     return n
 
 
-def encode(fps: float = 24.0, audio: str | None = None, out_name: str = "billions_last_lap.mp4") -> dict:
+def ffmpeg_binary() -> str | None:
+    """Find an encoder that can actually write sound.
+
+    Blender's bundled libav can encode this film's video -- verified: it writes H.264 into MP4 at
+    1280x720 with no system ffmpeg present -- but this build is **compiled without Audaspace**, so
+    ``sequences.new_sound`` raises and the VSE has nothing to mix down: a Blender encode of the
+    picture is always silent. ``video.encode_sequence`` now says so in its warnings instead of
+    returning a silent clip as though it had honoured ``audio=``. So the mux needs a real binary:
+
+    1. ``ffmpeg`` on PATH, if the machine has one;
+    2. the static binary the ``imageio-ffmpeg`` wheel ships -- pip is reachable here where apt is not;
+    3. ``None``, and the caller falls back to the silent Blender encode and reports it.
+    """
+    found = shutil.which("ffmpeg")
+    if found:
+        return found
+    try:
+        import imageio_ffmpeg                                  # noqa: PLC0415 - optional wheel
+
+        exe = imageio_ffmpeg.get_ffmpeg_exe()
+        return exe if os.path.exists(exe) else None
+    except Exception:  # noqa: BLE001 - no wheel, no network: fall back quietly, the caller reports
+        return None
+
+
+def encode(fps: float = 24.0, audio: str | None = None, out_name: str = "billions_last_lap.mp4",
+           crf: int = 19, maxrate_mbps: float = 12.0) -> dict:
+    """Encode the graded sequence, muxing the soundtrack when an encoder can carry it.
+
+    ``crf``/``maxrate`` exist because of the grade: 0.030 film grain over a near-black night sky is
+    the most expensive content H.264 knows about, and an unconstrained CRF 17 pass measured 38 Mbps
+    on the first 64 frames -- 285 MB for 60 s, over the 100 MB a Drive upload accepts. The rate
+    ceiling buys a predictable size and keeps the grain instead of smoothing it away.
+    """
     OUT.mkdir(parents=True, exist_ok=True)
     dst = OUT / out_name
     src = FIN if any(FIN.glob("frame_*.png")) else RAW
@@ -110,15 +145,41 @@ def encode(fps: float = 24.0, audio: str | None = None, out_name: str = "billion
     if not frames:
         return {"error": "no frames to encode"}
     pat = str(src / "frame_%05d.png")
-    cmd = ["ffmpeg", "-y", "-framerate", f"{fps:.6f}", "-start_number", str(int(frames[0].stem.split('_')[1])),
-           "-i", pat]
-    if audio and Path(audio).exists():
+    audio = audio or str(OUT / "lastlap_audio.wav")
+    if not os.path.exists(audio):
+        alt = Path("out/film/lastlap_audio.wav")          # where --audio auto wrote it
+        audio = str(alt) if alt.exists() else None
+    binary = ffmpeg_binary()
+
+    if not binary:
+        # last resort: Blender's libav. Correct video, and silent -- reported, never hidden.
+        from kartik import video
+
+        job = video.encode([str(f) for f in frames], dst, fps=fps, codec="mp4",
+                           audio=audio, quality="HIGH")
+        return {"encoder": "blender_libav", "out": str(dst), "frames": len(frames),
+                "audio": None, "silent": True, "warnings": job.warnings,
+                "note": "no ffmpeg binary and this Blender lacks Audaspace: video only"}
+
+    cmd = [binary, "-y", "-hide_banner", "-loglevel", "error", "-framerate", f"{fps:.6f}",
+           "-start_number", str(int(frames[0].stem.split('_')[1])), "-i", pat]
+    if audio:
         cmd += ["-i", str(audio), "-c:a", "aac", "-b:a", "192k", "-shortest"]
-    cmd += ["-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p",
-            "-profile:v", "high", "-level", "4.1", "-movflags", "+faststart", str(dst)]
+    else:
+        cmd += ["-an"]
+    cmd += ["-c:v", "libx264", "-preset", "slow", "-crf", str(crf),
+            "-maxrate", f"{maxrate_mbps:.0f}M", "-bufsize", f"{maxrate_mbps * 2:.0f}M",
+            "-pix_fmt", "yuv420p", "-profile:v", "high", "-level", "4.1",
+            "-movflags", "+faststart", str(dst)]
     r = subprocess.run(cmd, capture_output=True, text=True)
-    return {"returncode": r.returncode, "out": str(dst), "stderr": r.stderr[-800:] if r.returncode else "",
-            "frames": len(frames), "source": str(src)}
+    size = dst.stat().st_size if dst.exists() else 0
+    seconds = max(len(frames) / fps, 0.001)
+    return {"returncode": r.returncode, "encoder": binary, "out": str(dst),
+            "stderr": r.stderr[-800:] if r.returncode else "",
+            "frames": len(frames), "seconds": round(seconds, 2), "source": str(src),
+            "audio": audio, "silent": audio is None, "crf": crf,
+            "maxrate_mbps": maxrate_mbps, "size_mb": round(size / 1e6, 1),
+            "mb_per_s": round(size / 1e6 / seconds, 2)}
 
 
 def build_audio(path: str | None = None, quality: float = 0.6) -> dict:

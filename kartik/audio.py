@@ -450,12 +450,35 @@ def stem_report(sc: Score) -> list[dict]:
 
 
 def mux(video: str | Path, audio: str | Path, out: str | Path, *,
-        ffmpeg: str = "ffmpeg") -> dict:
-    """Combine an encoded picture with the soundtrack without re-encoding the video."""
+        ffmpeg: str | None = None) -> dict:
+    """Combine an encoded picture with the soundtrack without re-encoding the video.
+
+    ``ffmpeg`` may be left unset: a binary on PATH is used if there is one, otherwise the static one
+    the ``imageio-ffmpeg`` wheel ships. That matters because Blender cannot do this job here -- the
+    build has no Audaspace, so it cannot read a WAV into the sequencer at all -- and a hard-coded
+    ``"ffmpeg"`` would fail with a FileNotFoundError on any machine where apt is blocked, which is
+    every machine this engine has been run on. When neither can be found the failure is returned as
+    a dict with the reason, because a silent film is a deliverable defect and not a detail.
+    """
+    import shutil
     import subprocess
 
-    cmd = [ffmpeg, "-y", "-i", str(video), "-i", str(audio), "-map", "0:v:0", "-map", "1:a:0",
+    binary = ffmpeg or shutil.which("ffmpeg")
+    if not binary:
+        try:
+            import imageio_ffmpeg                             # noqa: PLC0415 - optional wheel
+
+            exe = imageio_ffmpeg.get_ffmpeg_exe()
+            binary = exe if os.path.exists(exe) else None
+        except Exception:  # noqa: BLE001
+            binary = None
+    if not binary:
+        return {"returncode": None, "out": str(out), "error":
+                "no ffmpeg binary: install one or `pip install imageio-ffmpeg`. Blender cannot mux "
+                "this build (compiled without Audaspace); ship the WAV alongside the video instead."}
+
+    cmd = [binary, "-y", "-i", str(video), "-i", str(audio), "-map", "0:v:0", "-map", "1:a:0",
            "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", str(out)]
     r = subprocess.run(cmd, capture_output=True, text=True)
-    return {"returncode": r.returncode, "out": str(out),
+    return {"returncode": r.returncode, "out": str(out), "encoder": binary,
             "stderr": r.stderr[-600:] if r.returncode else ""}

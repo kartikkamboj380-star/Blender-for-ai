@@ -257,6 +257,7 @@ def encode_sequence(paths: list[str], out_path: str | Path, *, fps: float = 24.0
         enc_resolution = [int(scene.render.resolution_x), int(scene.render.resolution_y)]
         editor = _prepare_sequencer(scene, pattern, paths, first, last, warnings)
         scene.render.use_sequencer = True
+        applied_audio = _add_sound_strip(scene, editor, audio, first, fps, warnings) if audio else {}
         effective = _apply_output_settings(scene, cfg, out, quality, warnings)
         if on_progress:
             _attach_progress(bpy, on_progress, len(paths))
@@ -277,10 +278,95 @@ def encode_sequence(paths: list[str], out_path: str | Path, *, fps: float = 24.0
                    resolution=enc_resolution,
                    size_bytes=produced.stat().st_size, warnings=warnings,
                    manifest={"pattern": pattern, "first": first, "last": last,
-                             "requested": {"format": cfg["format"], "codec": cfg["codec"]},
-                             "encoded_with": {k: effective.get(k) for k in ("format", "codec")}})
+                             "requested": {"format": cfg["format"], "codec": cfg["codec"],
+                                           "audio": str(audio) if audio else None},
+                             "encoded_with": {k: effective.get(k) for k in ("format", "codec")},
+                             "audio": applied_audio or None})
     _write_sidecar(job)
     return job
+
+
+def _add_sound_strip(scene, editor, audio, first: int, fps: float,
+                     warnings: list[str]) -> dict:
+    """Put the soundtrack on the sequencer and make libav actually write it.
+
+    ``encode_sequence`` used to take ``audio=`` and drop it on the floor in this path: only the
+    system-ffmpeg branch honoured it, so on a machine with no ffmpeg binary (the target environment)
+    a caller asking for a muxed clip got a *silent* MP4 and a return code of success. Audio therefore
+    has to be arranged here, on the same VSE timeline as the image strip, and the encoder has to be
+    told which audio codec to use -- Blender leaves ``audio_codec`` at ``NONE`` by default, which
+    writes a video-only stream no matter what strips exist.
+
+    Returns what was really applied; an empty dict means no audio will be in the file, and that is
+    always accompanied by a warning rather than silence.
+    """
+    applied: dict = {}
+    if editor is None:
+        warnings.append("audio requested but there is no sequence editor to place it in")
+        return applied
+    if not os.path.exists(str(audio)):
+        warnings.append(f"audio file not found: {audio}")
+        return applied
+    used = {int(getattr(st, "channel_index", 0)) for st in editor.sequences}
+    channel = next((c for c in range(0, 32) if c not in used), 32)
+    try:
+        strip = editor.sequences.new_sound(name="audio", filepath=str(audio),
+                                           channel=channel, frame_start=int(first))
+    except (AttributeError, TypeError, RuntimeError) as exc:
+        warnings.append(f"this Blender build could not add a sound strip ({exc}); the clip will be silent")
+        return applied
+    applied["strip"] = str(getattr(strip, "name", "audio"))
+    applied["channel"] = channel
+    applied["start_frame"] = int(first)
+    # sample rate must match the WAV or the mix drifts; 48 kHz is what audio.write_wav emits.
+    snd = getattr(scene, "audio", None)
+    if snd is not None:
+        try:
+            snd.sample_rate = int(_wav_sample_rate(audio) or snd.sample_rate)
+            applied["sample_rate"] = int(snd.sample_rate)
+        except (TypeError, ValueError, RuntimeError):
+            pass
+        for attr, want in (("use_sequencer", True), ("volume", 1.0), ("master_volume", 1.0)):
+            if hasattr(snd, attr):
+                try:
+                    setattr(snd, attr, want)
+                except (TypeError, RuntimeError):
+                    pass
+    ff = scene.render.ffmpeg
+    codecs = _enum_values(ff.bl_rna.properties["audio_codec"]) if hasattr(ff, "bl_rna") else []
+    chosen = next((c for c in ("AAC", "MP3", "VORBIS", "OPUS", "FLAC") if c in codecs), None)
+    if chosen is None:
+        warnings.append("this Blender build exposes no audio encoder "
+                        f"(offers {sorted(codecs)}); the clip will be silent -- mux with the "
+                        "standalone encoder instead")
+        return applied
+    try:
+        ff.audio_codec = chosen
+        applied["codec"] = chosen
+    except (TypeError, RuntimeError) as exc:
+        warnings.append(f"audio codec {chosen} rejected ({exc}); the clip will be silent")
+        return applied
+    rates = _enum_values(ff.bl_rna.properties["audio_bitrate"]) if hasattr(ff, "bl_rna") else []
+    if rates:
+        pick = next((r for r in ("192", "256", "160", "128", "320") if r in rates), rates[-1])
+        try:
+            ff.audio_bitrate = pick
+            applied["bitrate_kbps"] = int(pick)
+        except (TypeError, ValueError, RuntimeError):
+            pass
+    return applied
+
+
+def _wav_sample_rate(path) -> int | None:
+    """Sample rate of a WAV without importing anything heavier than the stdlib."""
+    try:
+        with open(str(path), "rb") as fh:
+            head = fh.read(44)
+        if head[:4] == b"RIFF" and head[8:12] == b"WAVE" and head[12:16] == b"fmt ":
+            return int.from_bytes(head[24:28], "little")
+    except OSError:
+        pass
+    return None
 
 
 def _write_sidecar(job: VideoJob) -> Path | None:
@@ -320,6 +406,11 @@ def _snapshot(scene) -> dict:
         "color_mode": getattr(img, "color_mode", "RGB"),
         "color_depth": str(getattr(img, "color_depth", "8")),
         "strips": [st.name for st in (scene.sequence_editor.sequences if scene.sequence_editor else [])],
+        # _add_sound_strip touches these too; an encode must not leave the scene with someone
+        # else's sample rate or an audio codec switched on.
+        "audio_codec": getattr(getattr(scene.render, "ffmpeg", None), "audio_codec", None),
+        "audio_sample_rate": getattr(getattr(scene, "audio", None), "sample_rate", None),
+        "audio_use_sequencer": getattr(getattr(scene, "audio", None), "use_sequencer", None),
     }
 
 
@@ -338,6 +429,15 @@ def _restore(scene, saved: dict) -> None:
             for st in list(scene.sequence_editor.sequences):
                 if st.name not in saved["strips"]:
                     scene.sequence_editor.sequences.remove(st)
+        ff = getattr(scene.render, "ffmpeg", None)
+        if ff is not None and saved.get("audio_codec") is not None:
+            ff.audio_codec = saved["audio_codec"]
+        snd = getattr(scene, "audio", None)
+        if snd is not None:
+            if saved.get("audio_sample_rate") is not None:
+                snd.sample_rate = saved["audio_sample_rate"]
+            if saved.get("audio_use_sequencer") is not None:
+                snd.use_sequencer = saved["audio_use_sequencer"]
     except Exception:  # noqa: BLE001 - a partial restore still leaves the scene usable
         pass
 

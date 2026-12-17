@@ -1,0 +1,19 @@
+# Extra dependencies for the FILM only — the engine itself needs none of these.
+#
+#   pip install -r film/requirements.txt
+#
+# imageio-ffmpeg is here because of two measured facts about the sandbox the film was
+# rendered in:
+#
+#   * there is no system ``ffmpeg`` binary and ``apt`` is not usable, so the usual way to
+#     mux a soundtrack does not exist;
+#   * the Blender used as the render backend is compiled WITHOUT Audaspace, so
+#     ``sequence_editor.sequences.new_sound()`` raises and the VSE cannot carry a WAV at all.
+#     Blender's bundled libav *can* write the video (verified: H.264 in MP4, 1280x720), but
+#     a Blender encode of this picture is necessarily silent.
+#
+# imageio-ffmpeg installs a static ffmpeg binary as a wheel, which gives both a muxer and a
+# rate-controlled encoder. ``film/render_film.ffmpeg_binary()`` prefers a real ffmpeg on PATH
+# and falls back to Blender's libav (reporting the result as silent) when neither is present,
+# so the film still renders on a machine without this package — it just has no soundtrack.
+imageio-ffmpeg>=0.5
