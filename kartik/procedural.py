@@ -28,7 +28,7 @@ from .errors import ValidationError
 __all__ = [
     "hash_float", "value_noise", "perlin", "perlin3", "worley", "voronoi",
     "fbm", "ridged", "multifractal", "musgrave", "checker", "brick", "marble", "wood",
-    "clouds", "stucci", "gradient", "spiral", "evaluate", "color_ramp", "sample_ramp",
+    "clouds", "stucci", "gradient", "spiral", "windows", "evaluate", "color_ramp", "sample_ramp",
     "bake", "GENERATORS", "noise2d_from_points",
 ]
 
@@ -307,6 +307,45 @@ def brick(points: np.ndarray, scale: float = 1.0, color1=(0.55, 0.25, 0.18),
     return col
 
 
+def windows(points: np.ndarray, pane: float = 2.2, floor: float = 3.2, duty: float = 0.16,
+            mullion: float = 0.22, seed: int = 0, axis: str = "z",
+            color_on=(1.0, 0.88, 0.72), color_off=(0.0, 0.0, 0.0)) -> np.ndarray:
+    """Facade lattice: a per-window lit/unlit mask, evaluated at metric world positions.
+
+    This is the portable twin of :func:`kartik.backends.blender._build_windows`, which builds the
+    same pattern out of Cycles nodes. ``points`` are metres; ``pane`` and ``floor`` are the pane
+    pitch and storey height; ``mullion`` is the fraction of each cell that is dark structure; and
+    ``duty`` is the fraction of windows that are on, chosen by a hash of the *cell index* so the
+    lit panes are scattered rather than striped.
+
+    The horizontal coordinate is the distance around the block (``hypot(x, y)``) and the vertical
+    is ``z``, which makes the storey lines stay level on every facade without needing a normal --
+    the preview layer evaluates generators at points only.
+
+    Returns ``(N, 3)`` colours: ``color_on`` for a lit pane, ``color_off`` for dark spandrel, so
+    the same function works as an emission mask and as a base colour.
+    """
+    p = np.asarray(points, np.float64)
+    if p.ndim == 1:
+        p = p.reshape(1, -1)
+    if p.shape[-1] == 2:
+        p = np.concatenate([p, np.zeros((len(p), 1))], axis=1)
+    a = int("xyz".index(axis)) if axis in "xyz" else 2
+    horiz = np.hypot(p[..., 0], p[..., 1]) if a == 2 else p[..., (a + 1) % 3]
+    vert = p[..., a]
+    u = np.asarray(horiz, np.float64) / max(1e-3, float(pane))
+    v = np.asarray(vert, np.float64) / max(1e-3, float(floor))
+    cu, cv = np.floor(u), np.floor(v)
+    fu, fv = u - cu, v - cv
+    m = float(np.clip(mullion, 0.0, 0.9)) * 0.5
+    glass = (fu > m) & (fu < 1.0 - m) & (fv > m) & (fv < 1.0 - m)
+    rnd = hash_float(np.stack([cu, cv, np.zeros_like(cu)], axis=-1), int(seed))
+    on = glass & (rnd > 1.0 - float(np.clip(duty, 0.0, 1.0)))
+    out = np.tile(np.asarray(color_off, np.float64), (len(p), 1))
+    out[on] = np.asarray(color_on, np.float64)
+    return out
+
+
 def marble(points: np.ndarray, scale: float = 1.0, turbulence: float = 1.0, octaves: int = 5,
            axis: str = "x", seed: int = 0, ramp=None) -> np.ndarray:
     p = np.asarray(points, np.float32) * float(scale)
@@ -420,6 +459,9 @@ GENERATORS: dict[str, Callable] = {
                                 k.get("turbulence", 1.0), k.get("seed", 0), k.get("ramp")),
     "stucci": lambda p, **k: stucci(p, k.get("scale", 2.0), k.get("turbulence", 2.0), k.get("octaves", 4), k.get("seed", 0)),
     "gradient": lambda p, **k: gradient(p, k.get("kind", "linear"), k.get("axis", "x"), k.get("scale", 1.0), k.get("ramp")),
+    "windows": lambda p, **k: windows(p, k.get("pane", 2.2), k.get("floor", 3.2),
+                                      k.get("duty", 0.16), k.get("mullion", 0.22),
+                                      k.get("seed", 0), k.get("axis", "z")),
     "ramp": lambda p, **k: sample_ramp((fbm(p, 1, k.get("scale", 1.0)) * 0.5 + 0.5), k.get("ramp")),
     "constant": lambda p, **k: np.tile(np.asarray(k.get("value", (1, 1, 1)), np.float32), (len(p), 1)),
 }
@@ -464,6 +506,7 @@ def bake(spec, size: int = 256, seed: int | None = None, tile: bool = True) -> n
         "frequency": spec.frequency,
         "ramp": spec.ramp,
         "warp": spec.warp,
+        "pane": spec.pane, "floor": spec.floor, "duty": spec.duty, "mullion": spec.mullion,
     }
     out = evaluate(spec.kind, pts, params)
     if out.ndim == 1:

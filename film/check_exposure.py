@@ -1,87 +1,124 @@
-"""Exposure diagnostic: which light is actually putting lumens on the sensor?
+#!/usr/bin/env python3
+"""Look-development harness: render look frames and report where the light came from.
 
-Renders a 320x180 frame of one camera with each light class removed in turn, and prints
-mean/percentile luminance. Cheapest possible way to find a whiteout or a black frame --
-guessing costs more than measuring.
+The night city has to be tuned by measurement, not by eye. Everything emits -- 1053 towers,
+78 practicals, four cars' lamps, the moon -- and the only way to know whether a change improved
+the frame or just moved the problem is to measure it.
+
+    FILM_W=640 FILM_H=360 SPP=12 EXPOSURE=1.55 TOWER_GLOW=1.0 \
+        film/check_exposure.py 40,816,1290 --tag lock3 --hide towers
+
+Each frame reports the statistics the grade is built on::
+
+    aerial f  40 A1_city_aerial  mean 0.426 p50 0.616 p95 0.741 lo 0.220 hi 0.010  118s
+
+``mean`` is scene luminance, ``p50``/``p95`` are shadow and highlight behaviour, ``lo`` is the
+fraction of the frame below 0.02 -- the number that catches a milky, washed-out night frame --
+and ``hi`` is the fraction above 0.98 (clipping). A healthy frame here is mean 0.30-0.50,
+lo >= 0.08, hi < 1.5 %. ``--hide`` groups objects by the shot-group tags render_film.py uses.
 """
 from __future__ import annotations
 
-import importlib.util
+import argparse
 import json
 import os
 import sys
+import time
+from pathlib import Path
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import numpy as np
-from PIL import Image
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
 
-os.environ.setdefault("FRAME_SECONDS", "3")
-sp = importlib.util.spec_from_file_location("lastlap", "film/lastlap.py")
-LL = importlib.util.module_from_spec(sp)
-sp.loader.exec_module(LL)
+import numpy as np                                                    # noqa: E402
 
-from kartik.studio import Studio
+from kartik.scene import ObjectSpec                                   # noqa: E402
+from film import lastlap                                              # noqa: E402
 
-FRAME = int(sys.argv[1]) if len(sys.argv) > 1 else 1278
-CAM = sys.argv[2] if len(sys.argv) > 2 else "cam_F1_finish_line"
-
-CONFIGS = {
-    "asis": [],
-    "no_fills": ["airball_"],
-    "no_hps": ["hps_"],
-    "no_sodium": ["sodium_"],
-    "no_moon": ["moon"],
-    "no_emission": ["__all_emission__"],
-    "only_emission": ["airball_", "hps_", "sodium_", "moon", "city_fill"],
-}
+#: frames that stand for the whole film's range of problems
+SHOT_NAME = {40: "A1_city_aerial", 400: "C2_cockpit", 700: "X1_traction_loss",
+             816: "X2_impact", 1150: "BR1_bridge_run", 1290: "F1_finish_line",
+             1390: "F3_crane_title"}
+GROUPS = {"towers": ("towers", "towers_far"), "lamps": ("lamps",), "neon": ("neon",),
+          "carlamps": ("carlamps",), "moon": ("moon",), "fixtures": ("fixtures",),
+          "road": ("road",), "sky": ("sky",), "cars": ("cars",)}
 
 
-def stats(a):
-    lum = 0.2126 * a[..., 0] + 0.7152 * a[..., 1] + 0.0722 * a[..., 2]
-    return (float(a.mean()), float(np.percentile(lum, 50)), float(np.percentile(lum, 95)),
-            float((lum > 0.98).mean() * 100), float((lum < 0.02).mean() * 100))
+def lum_stats(png: Path):
+    from PIL import Image
+    px = np.asarray(Image.open(png).convert("RGB"), dtype=np.float64) / 255.0
+    l = px @ np.array([0.2126, 0.7152, 0.0722])
+    return dict(mean=round(float(l.mean()), 4), p50=round(float(np.percentile(l, 50)), 4),
+                p95=round(float(np.percentile(l, 95)), 4),
+                lo=round(float((l < 0.02).mean()), 4), hi=round(float((l > 0.98).mean()), 4))
 
 
-def main() -> int:
-    shot = next((s for s in LL.shot_frames()[0]
-                 if CAM.endswith(s["name"])), LL.shot_frames()[0][0])
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("frames", nargs="?", default="1290")
+    ap.add_argument("--tag", default="probe")
+    ap.add_argument("--quality", type=float, default=0.5)
+    ap.add_argument("--hide", default="")
+    ap.add_argument("--out", default="out/film")
+    a = ap.parse_args(argv)
+
+    frames = [int(x) for x in a.frames.split(",") if x.strip()]
+    w = int(os.environ.get("FILM_W", "640"))
+    h = int(os.environ.get("FILM_H", "360"))
+    spp = int(os.environ.get("SPP", "12"))
+    print(f"look probe  {w}x{h}  {spp} spp  exposure {os.environ.get('EXPOSURE', '1.55')}  "
+          f"tower glow {os.environ.get('TOWER_GLOW', '1.0')}  frames {frames}")
+    spec, ctx = lastlap.build(fx_frames=max(frames), quality=a.quality)
+    spec.render.resolution = [w, h]
+    spec.render.samples = spp
+    spec.render.denoise = os.environ.get("DENOISE", "1") == "1"
+    from kartik.studio import Studio
+    kas = Studio(name="probe", opts={"out": str(ROOT / "studio_probe")})
+    kas.__enter__()
+    kas.call("scene.set", {"scene": spec.to_dict()})
+
+    hide = {x.strip() for x in a.hide.split(",") if x.strip()}
+    if hide:
+        # The city is merged into a handful of instanced objects, so a prefix match is enough
+        # and it survives the generator renaming its internals.
+        pref = {"towers": ("tower", "bldg"), "lamps": ("hps", "lamp", "sodium"),
+                "neon": ("neon",), "carlamps": tuple(f"car{i}_" for i in range(6)),
+                "moon": ("moon",), "fixtures": ("tunnel", "gantry", "grid"),
+                "sky": ("sky", "cloud"), "cars": tuple(f"car{i}" for i in range(6)),
+                "air": ("heli", "drone", "airball", "chase")}
+        want = [pre for name in hide for pre in pref.get(name, (name,))]
+        hit = 0
+        for o in spec.objects:
+            if o.name.startswith(tuple(want)):
+                o.hide_render = True
+                hit += 1
+        print(f"  hid {hit} objects matching {want}")
+
+    outdir = Path(a.out)
+    outdir.mkdir(parents=True, exist_ok=True)
     rows = []
-    for label, prefixes in CONFIGS.items():
-        spec, ctx = LL.build(LL.NFRAMES, 1.0)
-        kill_emission = "__all_emission__" in prefixes
-        prefixes = [p for p in prefixes if p != "__all_emission__"]
-        LL.apply_shot_visibility(spec, ctx, shot)
-        n_off = 0
-        for ob in spec.objects:
-            if ob.kind == "light" and any(ob.name.startswith(p) for p in prefixes):
-                ob.hide_render = True
-                n_off += 1
-        if kill_emission or label == "only_emission":
-            for m in spec.materials.values():
-                if getattr(m, "emission_strength", 0):
-                    m.emission_strength = 0.0 if kill_emission else float(m.emission_strength)
-        if label == "only_emission":
-            for ob in spec.objects:
-                if ob.kind == "light":
-                    ob.hide_render = True
-        spec.camera = CAM
-        spec.frame_start = spec.frame_end = shot["first"]
-        with Studio(name=f"exp{label}", opts={"out": f"out/film/exp/{label}"}) as kas:
-            kas.call("scene.set", {"scene": spec.to_dict()})
-            rep = kas.still(frame=FRAME, backend="blender", samples=6, resolution=[320, 180],
-                            out=f"out/film/exp/{label}_{FRAME}.png")
-            p = (rep.get("paths") or [None])[0]
-            if not p or not os.path.exists(p):
-                print(f"{label:16s} FAILED {rep.get('warnings')}")
-                continue
-            a = np.asarray(Image.open(p).convert("RGB"), np.float32) / 255.0
-            m, p50, p95, hi, lo = stats(a)
-            rows.append((label, n_off, m, p50, p95, hi, lo))
-            print(f"{label:16s} lights_off={n_off:3d} mean={m:.3f} p50={p50:.3f} p95={p95:.3f} "
-                  f"clip_hi={hi:5.1f}% clip_lo={lo:5.1f}%", flush=True)
-    print(json.dumps([{"config": r[0], "mean": round(r[2], 4), "p50": round(r[3], 4),
-                       "clip_hi_pct": round(r[5], 2), "clip_lo_pct": round(r[6], 2)} for r in rows],
-                     indent=2))
+    for f in frames:
+        shot = SHOT_NAME.get(f, f"frame_{f}")
+        sh = next(s for s in ctx["shots"] if s["first"] <= f <= s["last"])
+        spec.camera = f"cam_{sh['name']}"
+        lastlap.apply_shot_visibility(spec, ctx, sh)
+        kas.call("scene.set", {"scene": spec.to_dict()})
+        t0 = time.time()
+        rep = kas.still(frame=f, backend="blender", samples=spp, resolution=[w, h],
+                        out=str(outdir / f"{a.tag}_{shot}.png"))
+        dt = time.time() - t0
+        got = (rep.get("paths") or [None])[0]
+        png = Path(got) if got and Path(got).exists() else Path(str(rep.get("output") or ""))
+        row = {"frame": f, "shot": shot, "png": str(png), "seconds": round(dt, 1)}
+        if png.exists():
+            row.update(lum_stats(png))
+            print(f"  f{f:4d} {shot:<18s} mean {row['mean']:.3f}  p50 {row['p50']:.3f}  "
+                  f"p95 {row['p95']:.3f}  lo {row['lo']:.3f}  hi {row['hi']:.3f}  {dt:5.0f}s",
+                  flush=True)
+        else:
+            print(f"  f{f:4d} {shot:<18s} NO OUTPUT after {dt:.0f}s", flush=True)
+        rows.append(row)
+    kas.__exit__(None, None, None)
+    (outdir / f"{a.tag}_report.json").write_text(json.dumps(rows, indent=2, default=str))
     return 0
 
 

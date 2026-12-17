@@ -373,22 +373,23 @@ def _s_near(route: Route, x: float, y: float) -> float:
 
 
 # --------------------------------------------------------------------------- materials
-def _window_grid(scale: float, mortar: float, seed_off: int = 0) -> list:
-    """An emissive mask that makes a tower read as a building rather than a glowing box.
+def _window_grid(pane: float = 2.2, floor_h: float = 3.2, duty: float = 0.16,
+                 mullion: float = 0.22, seed: int = 0,
+                 warm: str = "#ffe6bd", cool: str = "#bcd6ff") -> list:
+    """An emissive mask that makes a tower read as a building instead of a glowing box.
 
-    ``brick`` is used as a window lattice -- one cell is one pane -- and ``mortar`` is really a
-    duty cycle: how much of the wall is spandrel (dark structure) instead of glass. Real office
-    towers sit near 10-20 % lit at night, so ``mortar=0.86`` leaves 14 % of the surface emitting.
-    The compiler feeds ``scale`` to a Texture Coordinate -> Mapping node, so with 1 unit = 1 m a
-    value of 0.48 puts a pane roughly every 2 m: readable in an aerial, not a billboard close up.
-    Because this sits in the ``emission`` slot it *gates* Emission Strength -- the facade only
-    lights where the pattern says a window is.
+    ``kind: "windows"`` is compiled by :mod:`kartik.backends.blender` into a normal-aware facade
+    lattice: ``pane`` and ``floor_h`` are metres (pane pitch and storey height), ``mullion`` is
+    the fraction of each cell left as dark structure, and ``duty`` is the fraction of windows
+    that are lit -- real office towers sit near 10-20 % at night. Because the mask gates the
+    material's Emission Strength, ``emission_strength`` means *the radiance of a lit pane* and the
+    film's photometry table scales it. ``warm``/``cool`` alternate by storey so the skyline does
+    not collapse into a single colour temperature.
     """
-    return [{"slot": "emission", "kind": "brick", "scale": scale, "mortar": mortar,
-             "offset": 0.5, "bias": 0.085, "brick_width": 1.0,
-             "brick_color": [1.0, 1.0, 1.0], "mortar_color": [0.0, 0.0, 0.0],
-             "color1": [1.0, 1.0, 1.0], "color2": [0.86, 0.80, 0.70],
-             "coords": "object", "seed": seed_off, "brightness": 0.12}]
+    return [{"slot": "emission", "kind": "windows", "pane": pane, "floor": floor_h,
+             "duty": duty, "mullion": mullion, "seed": seed,
+             "warm_color": warm, "cool_color": cool, "mortar_color": "#000000",
+             "coords": "object"}]
 
 
 def city_materials(spec: SceneSpec) -> dict[str, str]:
@@ -421,17 +422,17 @@ def city_materials(spec: SceneSpec) -> dict[str, str]:
     n["glass_tower"] = _mat(spec, "tower_glass", base_color="#0a1016", metallic=0.10,
                             roughness=0.34, specular=0.4, ior=1.52, coat=0.25, coat_roughness=0.15,
                             emission_color="#ffd9a0", emission_strength=12.0,
-                            textures=_window_grid(0.48, 0.86) +
+                            textures=_window_grid(2.3, 3.4, duty=0.15, mullion=0.24) +
                                     [{"slot": "roughness", "kind": "perlin", "scale": 0.6,
                                       "detail": 2.0, "contrast": 0.8}])
     n["stone_tower"] = _mat(spec, "tower_stone", preset="concrete", base_color="#141821",
                             metallic=0.12, roughness=0.62, emission_color="#bcd6ff",
                             emission_strength=12.0,
-                            textures=_window_grid(0.42, 0.88, seed_off=11) +
+                            textures=_window_grid(2.0, 3.1, duty=0.12, mullion=0.28, seed=11, warm="#ffd9a8") +
                                     [{"slot": "bump", "kind": "stucci", "scale": 2.4, "detail": 3.0}])
     n["dark_tower"] = _mat(spec, "tower_dark", base_color="#05070b", metallic=0.20, roughness=0.52,
                            emission_color="#a8c8ff", emission_strength=12.0,
-                           textures=_window_grid(0.36, 0.90, seed_off=23))
+                           textures=_window_grid(2.6, 3.6, duty=0.07, mullion=0.30, seed=23, cool="#9fc4ff"))
     n["lamp_head"] = _mat(spec, "streetlamp_head", base_color="#141518", metallic=0.7,
                           roughness=0.4, emission_color="#ffdca8", emission_strength=1500.0)
     n["lamp_pole"] = _mat(spec, "lamp_pole", preset="brushed_steel", base_color="#2b2e33",

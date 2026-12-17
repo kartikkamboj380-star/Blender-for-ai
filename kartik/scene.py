@@ -153,6 +153,14 @@ class TextureSpec:
     projection: str = "box"       # image/plane mapping for box projection
     # generator specific
     cells: float = 4.0
+    # facade-lattice parameters (kind == "windows"): pane pitch, storey height, the fraction of
+    # windows that are lit, and the mullion thickness, all in metres / fractions of a cell.
+    pane: float = 2.2
+    floor: float = 3.2
+    duty: float = 0.16
+    mullion: float = 0.22
+    warm_color: str | None = None
+    cool_color: str | None = None
     hardness: float = 0.5
     mortar: float = 0.02
     brick_color: list[float] = field(default_factory=lambda: [0.55, 0.25, 0.18])
@@ -164,7 +172,7 @@ class TextureSpec:
 
     KINDS = (
         "perlin", "worley", "voronoi", "noise", "checker", "brick", "marble", "wood",
-        "clouds", "gradient", "stucci", "image", "ramp", "constant", "musgrave",
+        "clouds", "gradient", "stucci", "image", "ramp", "constant", "musgrave", "windows",
     )
 
     def __post_init__(self):
@@ -201,6 +209,57 @@ _TEX_FIELDS = {f.name for f in fields(TextureSpec)} - {"KINDS"}
 # --------------------------------------------------------------------------- materials
 
 @dataclass
+def normalise_textures(textures, slots: Sequence[str]) -> dict:
+    """Accept any of the three ways a document spells textures and return ``{slot: TextureSpec}``.
+
+    ``textures`` arrives as a dict ``{slot: cfg}``, as a list of ``{"slot": ..., ...}`` records
+    (which is what every generator in this repo actually authors), or as a list of bare kind
+    names. The list form used to be handled only inside ``MaterialSpec.from_dict``, while
+    ``vehicles._mat`` assigns attributes straight onto a spec -- so a material built the
+    idiomatic way kept ``textures`` as a list, and every renderer that does ``spec.textures[slot]``
+    silently found nothing. That is why the window grids never appeared: the data was there, in a
+    list, unread.
+    """
+    out: dict[str, dict] = {}
+    if isinstance(textures, dict):
+        items = list(textures.items())
+        pairs = []
+        for k, v in items:
+            if isinstance(v, (str,)):
+                pairs.append((k, {"kind": v}))
+            elif isinstance(v, dict):
+                cfg = dict(v)
+                cfg.setdefault("kind", cfg.pop("type", None) or str(k))
+                pairs.append((k, cfg))
+            elif is_dataclass(v) and not isinstance(v, type):
+                pairs.append((k, asdict(v)))
+            else:
+                pairs.append((k, {"kind": str(v)}))
+    else:
+        pairs = []
+        for t in (textures or []):
+            if isinstance(t, str):
+                pairs.append(("base_color", {"kind": t}))
+                continue
+            if is_dataclass(t) and not isinstance(t, type):
+                t = asdict(t)
+            if not isinstance(t, dict):
+                continue
+            cfg = dict(t)
+            slot = cfg.pop("slot", None) or cfg.get("type") or cfg.get("kind") or "base_color"
+            pairs.append((str(slot), cfg))
+    for slot, cfg in pairs:
+        if slot not in slots:                       # tolerate the odd synonym, drop the nonsense
+            slot = {"opacity": "alpha", "color": "base_color", "rough": "roughness"}.get(slot, slot)
+        if slot not in slots:
+            continue
+        prev = out.get(slot, {})
+        merged = dict(prev) if isinstance(prev, dict) else {}
+        merged.update(cfg)
+        out[slot] = TextureSpec.from_dict(merged)
+    return out
+
+
 class MaterialSpec:
     """Physically based material description with procedural texture slots.
 
@@ -270,10 +329,7 @@ class MaterialSpec:
         self.blend_mode = _enum("material.blend_mode", self.blend_mode, self.BLEND_MODES)
         if self.subsurface > 0 and self.alpha < 1.0:
             raise ValidationError("material cannot be both subsurface and transparent")
-        self.textures = {
-            _enum("material.textures slot", k, self.SLOTS): TextureSpec.from_dict(v)
-            for k, v in (self.textures or {}).items()
-        }
+        self.textures = normalise_textures(self.textures, self.SLOTS)
 
     @property
     def is_emissive(self) -> bool:
@@ -302,27 +358,7 @@ class MaterialSpec:
             data["base_color"] = data.pop("color")
         if "emission" in data and "emission_strength" not in data:
             data["emission_strength"] = data.pop("emission")
-        tex = data.get("textures")
-        if isinstance(tex, list):  # [{slot, ...}, ...] form
-            # NOTE: the default argument of dict.pop() is evaluated *before* the call, so the
-            # previous one-liner -- {t.pop("slot", t.pop("kind")): t} -- always executed
-            # t.pop("kind") even when a slot was present. Every authored texture therefore
-            # arrived at TextureSpec with no kind and silently became perlin: window grids,
-            # brick kerbs, worley puddles and marble veining all rendered as noise.
-            norm = {}
-            for t in tex:
-                if not isinstance(t, dict):
-                    t = {"slot": "base_color", "kind": str(t)}
-                t = dict(t)
-                slot = t.pop("slot", None) or t.get("type") or t.get("kind") or "base_color"
-                if slot not in MaterialSpec.SLOTS:
-                    slot = {"emission": "emission"}.get(str(slot), str(slot))
-                norm.setdefault(str(slot), t)
-            tex = norm
-        if isinstance(tex, dict):
-            tex = {k: (asdict(v) if is_dataclass(v) and not isinstance(v, type) else v)
-                   for k, v in tex.items()}
-        data["textures"] = tex or {}
+        data["textures"] = data.get("textures") or {}
         # Every declared field is legal input. This used to subtract {"presets"}, which silently
         # moved a real MaterialSpec field into `custom` on the first load -- the document then
         # differed from the one that produced it, so ``scene.get`` -> ``scene.set`` was not a no-op.

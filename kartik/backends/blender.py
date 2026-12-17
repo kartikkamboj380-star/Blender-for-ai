@@ -183,6 +183,7 @@ _TEX_NODE = {
     "wood": "ShaderNodeTexWave",
     "spiral": "ShaderNodeTexWave",
     "gradient": "ShaderNodeTexGradient",
+    "windows": "ShaderNodeTexBrick",     # normal-aware facade lattice, see _build_windows
 }
 
 
@@ -196,6 +197,124 @@ def _as_rgb(v):
             return (1.0, 1.0, 1.0)
     seq = [float(x) for x in v]
     return tuple(seq[:3]) if len(seq) >= 3 else (1.0, 1.0, 1.0)
+
+
+def _build_windows(nt, bsdf, slot: str, cfg: dict, cursor: list) -> None:
+    """Compile a *readable* facade lattice into Cycles nodes.
+
+    A stock Brick texture is a 2D pattern -- Cycles evaluates it on the input vector's x/y pair --
+    so on a tower it stripes down one pair of facades and tiles the other pair, which is why
+    window grids authored with a plain brick node fall apart the moment the camera orbits. This
+    builds the pattern the way a set designer thinks about it:
+
+      * the horizontal coordinate is picked per shading point from the surface normal, so every
+        facade gets a grid that runs along the wall instead of across it;
+      * ``pane`` and ``floor`` are metres and the scene is metric, so a pane stays a pane whether
+        the tower is 30 m or 240 m tall;
+      * a White Noise hash of the *cell index* decides which windows are lit, giving a real duty
+        cycle (``duty``) instead of a uniform grid -- lit offices are scattered, not striped;
+      * the brick's two colours alternate by row, which is what makes warm and cool panes read as
+        different tenancies rather than one flat emissive sheet.
+
+    Authored as ``{"slot": "emission", "kind": "windows", "pane": 2.2, "floor": 3.2, "duty":
+    0.16, "mullion": 0.22}``. The mask lands on Emission Strength, so the material's own
+    ``emission_strength`` is the radiance of a *lit* pane and everything else stays dark structure.
+    """
+    def num(key, dflt, lo, hi):
+        try:
+            return min(hi, max(lo, float(cfg.get(key, dflt))))
+        except (TypeError, ValueError):
+            return dflt
+
+    def rgb(name, dflt):
+        r, g, b = _as_rgb(cfg.get(name, dflt))
+        return (float(r), float(g), float(b), 1.0)
+
+    def mth(op, dy):
+        n = nt.nodes.new("ShaderNodeMath")
+        n.operation = op
+        n.location = (-1700, cursor[1] - dy)
+        return n
+
+    pane = num("pane", 2.2, 0.2, 60.0)
+    floor_h = num("floor", 3.2, 0.2, 60.0)
+    duty = num("duty", 0.16, 0.01, 1.0)
+    mullion = num("mullion", 0.22, 0.0, 0.9)
+    seed = num("seed", 0.0, 0.0, 1.0e4)
+    peak = float(bsdf.inputs["Emission Strength"].default_value or 1.0)
+    peak *= float(cfg.get("strength", cfg.get("gain", 1.0)) or 1.0)
+
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    tc.location = (-2100, cursor[1])
+    psep = nt.nodes.new("ShaderNodeSeparateXYZ"); psep.location = (-1900, cursor[1])
+    nt.links.new(tc.outputs["Object"], psep.inputs["Vector"])
+    nsep = nt.nodes.new("ShaderNodeSeparateXYZ"); nsep.location = (-1900, cursor[1] - 260)
+    nt.links.new(tc.outputs["Normal"], nsep.inputs["Vector"])
+
+    absnx = mth("ABSOLUTE", 40)
+    nt.links.new(nsep.outputs["X"], absnx.inputs[0])
+    inv = mth("SUBTRACT", 80)
+    inv.inputs[0].default_value = 1.0
+    nt.links.new(absnx.outputs[0], inv.inputs[1])
+    ux = mth("MULTIPLY", 120)
+    nt.links.new(psep.outputs["X"], ux.inputs[0])
+    nt.links.new(inv.outputs[0], ux.inputs[1])
+    uy = mth("MULTIPLY", 160)
+    nt.links.new(psep.outputs["Y"], uy.inputs[0])
+    nt.links.new(absnx.outputs[0], uy.inputs[1])
+    u = mth("ADD", 200)
+    nt.links.new(ux.outputs[0], u.inputs[0])
+    nt.links.new(uy.outputs[0], u.inputs[1])
+    lu = mth("DIVIDE", 240)
+    nt.links.new(u.outputs[0], lu.inputs[0])
+    lu.inputs[1].default_value = pane
+    lv = mth("DIVIDE", 280)
+    nt.links.new(psep.outputs["Z"], lv.inputs[0])
+    lv.inputs[1].default_value = floor_h
+
+    lattice = nt.nodes.new("ShaderNodeCombineXYZ"); lattice.location = (-1500, cursor[1] - 240)
+    nt.links.new(lu.outputs[0], lattice.inputs["X"])
+    nt.links.new(lv.outputs[0], lattice.inputs["Y"])
+    cell = nt.nodes.new("ShaderNodeCombineXYZ"); cell.location = (-1500, cursor[1] - 520)
+    for src_sock, sock, dy in ((lu, cell.inputs["X"], 320), (lv, cell.inputs["Y"], 360)):
+        fl = mth("FLOOR", dy)
+        nt.links.new(src_sock.outputs[0], fl.inputs[0])
+        nt.links.new(fl.outputs[0], sock)
+    cell.inputs["Z"].default_value = seed * 0.137
+
+    brick = nt.nodes.new("ShaderNodeTexBrick"); brick.location = (-1200, cursor[1] - 240)
+    _set(brick, "Scale", 1.0)
+    _set(brick, "Mortar Size", mullion * 0.5)
+    _set(brick, "Bias", 0.0)
+    _set(brick, "Brick Width", 1.0)
+    _set(brick, "Row Height", 1.0)
+    _set(brick, "Offset", 0.5)
+    _set(brick, "Mortar Smooth", 0.3)
+    _set(brick, "Color1", rgb("warm_color", "#ffe6bd"))
+    _set(brick, "Color2", rgb("cool_color", "#bcd6ff"))
+    _set(brick, "Mortar", rgb("mortar_color", "#000000"))
+    nt.links.new(lattice.outputs["Vector"], brick.inputs["Vector"])
+
+    noise = nt.nodes.new("ShaderNodeTexWhiteNoise"); noise.location = (-1200, cursor[1] - 560)
+    noise.noise_dimensions = "3D"
+    nt.links.new(cell.outputs["Vector"], noise.inputs["Vector"])
+    on = nt.nodes.new("ShaderNodeMath"); on.location = (-940, cursor[1] - 560)
+    on.operation = "GREATER_THAN"
+    on.inputs[1].default_value = 1.0 - duty
+    nt.links.new(noise.outputs["Value"], on.inputs[0])
+
+    if slot == "emission":
+        mul = nt.nodes.new("ShaderNodeMath"); mul.location = (-700, cursor[1] - 420)
+        mul.operation = "MULTIPLY"
+        nt.links.new(on.outputs[0], mul.inputs[0])
+        mul.inputs[1].default_value = peak
+        nt.links.new(mul.outputs[0], bsdf.inputs["Emission Strength"])
+        nt.links.new(brick.outputs["Color"], bsdf.inputs["Emission Color"])
+    elif slot == "base_color":
+        nt.links.new(brick.outputs["Color"], bsdf.inputs["Base Color"])
+    else:
+        nt.links.new(on.outputs[0], bsdf.inputs["Roughness"])
+    cursor[1] -= 900
 
 
 def _build_procedural(nt, bsdf, slot: str, cfg: dict, cursor: list) -> None:
@@ -220,8 +339,14 @@ def _build_procedural(nt, bsdf, slot: str, cfg: dict, cursor: list) -> None:
     if rot:
         r = [float(x) for x in rot]
         _set(mapping, "Rotation", (math.radians(r[0] or 0), math.radians(r[1] or 0), math.radians(r[2] or 0)))
-    nt.links.new(coord.outputs[str(cfg.get("coordinates", "Object"))], mapping.inputs["Vector"])
+    csrc = str(cfg.get("coords") or cfg.get("coordinates") or "object")
+    csrc = {"object": "Object", "world": "Object", "generated": "Generated",
+            "uv": "UV", "normal": "Normal"}.get(csrc.lower(), csrc.capitalize())
+    nt.links.new(coord.outputs[csrc], mapping.inputs["Vector"])
 
+    if kind == "windows":
+        _build_windows(nt, bsdf, slot, cfg, cursor)
+        return
     node = nt.nodes.new(_TEX_NODE.get(kind, "ShaderNodeTexNoise"))
     node.location = (-780, cursor[1])
     _set(node, "Vector", (0, 0, 0))
@@ -373,6 +498,12 @@ def _build_material(bpy, spec) -> Any:
         _set(bsdf, "emission_strength", float(spec.emission_strength))
 
     tex = getattr(spec, "textures", None) or {}
+    if not isinstance(tex, dict):                    # a spec assembled by hand, not from_dict
+        from ..scene import normalise_textures
+        tex = normalise_textures(tex, getattr(spec, "SLOTS", (
+            "base_color", "roughness", "metallic", "normal", "bump", "displacement", "alpha",
+            "emission", "coat", "subsurface", "ior", "specular", "anisotropic", "transmission",
+            "sheen", "thickness", "ambient_occlusion")))
     cursor = [0, 400]
     # `opacity` is the name the authored documents use; MaterialSpec.SLOTS calls it `alpha`.
     # Both are accepted, and the earlier list also omitted `alpha` entirely, so puddle and

@@ -180,6 +180,11 @@ def _mat(spec: SceneSpec, name: str, preset: str | None = None, **fields) -> str
     for k, v in fields.items():
         if hasattr(m, k):
             setattr(m, k, v)
+    if "textures" in fields:
+        # setattr bypasses __post_init__, and a material authored with a list of
+        # {"slot": ...} records would otherwise stay a list -- unreadable to every renderer.
+        from .scene import normalise_textures
+        m.textures = normalise_textures(m.textures, m.SLOTS)
     spec.materials[name] = m
     return name
 
