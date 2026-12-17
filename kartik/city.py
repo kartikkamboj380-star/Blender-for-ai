@@ -391,13 +391,13 @@ def city_materials(spec: SceneSpec) -> dict[str, str]:
     n["concrete"] = _mat(spec, "barrier_concrete", preset="concrete", base_color="#3a3d42",
                          roughness=0.62, bump_height=0.004,
                          textures=[{"slot": "bump", "kind": "perlin", "scale": 3.0, "detail": 3.0}])
-    n["steel_rail"] = _mat(spec, "guardrail", preset="brushed_steel", base_color="#9aa0a8",
-                           metallic=1.0, roughness=0.30, anisotropic=0.4)
+    n["steel_rail"] = _mat(spec, "guardrail", preset="brushed_steel", base_color="#7e858d",
+                           metallic=1.0, roughness=0.42, anisotropic=0.55)
     n["glass_tower"] = _mat(spec, "tower_glass", base_color="#0a1017", metallic=0.72,
                             roughness=0.16, specular=0.7, ior=1.52, coat=0.35, coat_roughness=0.09,
                             emission_color="#ffd9a0", emission_strength=34.0,
                             textures=[{"slot": "emission", "kind": "brick", "scale": 0.30,
-                                       "mortar": 0.42, "offset": 0.5,
+                                       "mortar": 0.86, "offset": 0.5,
                                        "brick_color": [1.0, 1.0, 1.0], "mortar_color": [0.0, 0.0, 0.0],
                                        "coords": "object"},
                                       {"slot": "roughness", "kind": "perlin", "scale": 0.6,

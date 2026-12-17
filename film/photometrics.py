@@ -29,21 +29,21 @@ EMISSIVE = {
     # a third of the frame's light and no highlight clips. They work together with the
     # brick mortar duty cycle in kartik/city.py: ~8% of the facade is lit, and each of
     # those panes carries the radiance, which is what a real skyline looks like.
-    "tower_glass": 0.026,
-    "tower_stone": 0.016,
-    "tower_dark": 0.021,
+    "tower_glass": 0.90,
+    "tower_stone": 0.55,
+    "tower_dark": 0.50,
     "city_ground": 0.0,
     "sidewalk": 0.0,
     # --- road furniture ----------------------------------------------------
-    "road_marking": 3.2,
-    "road_paint_yellow": 4.0,
-    "streetlamp_head": 2200.0,
-    "tunnel_strip": 620.0,
-    "rooftop_beacon": 900.0,
+    "road_marking": 0.55,
+    "road_paint_yellow": 0.8,
+    "streetlamp_head": 1500.0,
+    "tunnel_strip": 520.0,
+    "rooftop_beacon": 700.0,
     # --- signage -----------------------------------------------------------
-    "neon_cyan": 1100.0,
-    "neon_magenta": 950.0,
-    "neon_amber": 850.0,
+    "neon_cyan": 760.0,
+    "neon_magenta": 660.0,
+    "neon_amber": 600.0,
     # --- car lamps (tiny areas: these are meant to clip) -------------------
     "headlamp_glow": 14000.0,
     "taillamp_glow": 7000.0,

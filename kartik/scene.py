@@ -304,7 +304,21 @@ class MaterialSpec:
             data["emission_strength"] = data.pop("emission")
         tex = data.get("textures")
         if isinstance(tex, list):  # [{slot, ...}, ...] form
-            tex = {t.pop("slot", t.pop("kind")): t for t in tex}
+            # NOTE: the default argument of dict.pop() is evaluated *before* the call, so the
+            # previous one-liner -- {t.pop("slot", t.pop("kind")): t} -- always executed
+            # t.pop("kind") even when a slot was present. Every authored texture therefore
+            # arrived at TextureSpec with no kind and silently became perlin: window grids,
+            # brick kerbs, worley puddles and marble veining all rendered as noise.
+            norm = {}
+            for t in tex:
+                if not isinstance(t, dict):
+                    t = {"slot": "base_color", "kind": str(t)}
+                t = dict(t)
+                slot = t.pop("slot", None) or t.get("type") or t.get("kind") or "base_color"
+                if slot not in MaterialSpec.SLOTS:
+                    slot = {"emission": "emission"}.get(str(slot), str(slot))
+                norm.setdefault(str(slot), t)
+            tex = norm
         if isinstance(tex, dict):
             tex = {k: (asdict(v) if is_dataclass(v) and not isinstance(v, type) else v)
                    for k, v in tex.items()}

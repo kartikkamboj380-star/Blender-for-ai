@@ -44,7 +44,7 @@ PROJECT = "film/billionaires_last_lap"
 # so the look can be re-tuned without touching the table.
 EM_SCALE = float(os.environ.get("EMISSION_SCALE", "1.0"))
 MOON_POWER = float(os.environ.get("MOON_POWER", "1.1"))
-FILM_EXPOSURE = float(os.environ.get("EXPOSURE", "2.8"))
+FILM_EXPOSURE = float(os.environ.get("EXPOSURE", "1.55"))
 TOWER_GLOW = float(os.environ.get("TOWER_GLOW", "1.0"))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import photometrics as PHOTE  # noqa: E402  measured night photometry

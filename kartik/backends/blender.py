@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import json
 import math
+from dataclasses import asdict, is_dataclass
 import os
 import time
 
@@ -204,7 +205,7 @@ def _build_procedural(nt, bsdf, slot: str, cfg: dict, cursor: list) -> None:
     portable names to Blender texture nodes lives in ``_TEX_NODE`` so a spec written for the preview
     renderer compiles to the same look in Cycles.
     """
-    kind = str(cfg.get("type", "noise")).lower()
+    kind = str(cfg.get("kind") or cfg.get("type") or "noise").lower()
     scale = float(cfg.get("scale", 1.0) or 1.0)
     detail = float(cfg.get("octaves", cfg.get("detail", 2.0)) or 2.0)
 
@@ -373,9 +374,21 @@ def _build_material(bpy, spec) -> Any:
 
     tex = getattr(spec, "textures", None) or {}
     cursor = [0, 400]
-    for slot in ("base_color", "roughness", "metallic", "bump", "normal", "opacity", "emission"):
+    # `opacity` is the name the authored documents use; MaterialSpec.SLOTS calls it `alpha`.
+    # Both are accepted, and the earlier list also omitted `alpha` entirely, so puddle and
+    # foliage cut-out textures never reached the shader either.
+    for slot in ("base_color", "roughness", "metallic", "bump", "normal",
+                 "opacity", "alpha", "emission"):
         cfg = tex.get(slot)
+        # MaterialSpec.textures holds TextureSpec objects after from_dict, but a document
+        # loaded straight from JSON can still hand us a plain dict: accept both. The old
+        # ``isinstance(cfg, dict)`` test skipped every spec object, which meant Cycles never
+        # received a single procedural texture -- materials rendered flat.
+        if is_dataclass(cfg) and not isinstance(cfg, type):
+            cfg = asdict(cfg)
         if not isinstance(cfg, dict) or not cfg:
+            continue
+        if not (cfg.get("type") or cfg.get("kind")):
             continue
         if cfg.get("path"):
             path = os.fspath(cfg["path"])
@@ -399,8 +412,7 @@ def _build_material(bpy, spec) -> Any:
                     if target is not None:
                         nt.links.new(chan, target)
             continue
-        if cfg.get("type"):
-            _build_procedural(nt, bsdf, slot, cfg, cursor)
+        _build_procedural(nt, bsdf, slot, cfg, cursor)
 
     if getattr(spec, "shadow_catcher", False):
         bsdf.inputs["Base Color"].default_value = (*base, 1.0)
