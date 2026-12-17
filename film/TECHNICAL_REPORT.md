@@ -107,12 +107,12 @@ is how an earlier pass rendered wall for the entire frame.
 
 ---
 
-## 4. The night look, and the four bugs that hid it
+## 4. The night look, and the bugs that hid it
 
 This is the part worth reading. The picture looked wrong for a long time — flat, milky, "cardboard
 boxes with a few big lights" — and every diagnosis of *the light rig* was correct about the
-symptom and wrong about the cause. The cause was in the compiler, and there were four separate
-defects, all silent:
+symptom and wrong about the cause. Four of the causes were in the material compiler, and all four
+were silent:
 
 1. **`MaterialSpec.from_dict` destroyed the texture kind.** The list→dict normaliser was written as
    `{t.pop("slot", t.pop("kind")): t}`. `dict.pop()` evaluates its *default argument first*, so
@@ -198,15 +198,97 @@ Final table (W/m²·sr equivalent, scaled by `TOWER_GLOW`):
 * **Exposure** is a single global knob (`+1.85 EV`) rather than per-shot, because
   `render.exposure` lives in the scene signature and changing it per shot would cost a re-ingest.
 
-### Measured result
+### The fifth defect: the picture resized itself
 
-At 640 × 360, 12 samples, `EXPOSURE 1.85`:
+Eight hundred and forty-five frames in, a routine census of `frames_raw` found that **320 of them
+were not 1280 × 720**: 640×360, 678×382, 806×454, 1152×648, 1267×713 — 26 distinct sizes across the
+cut. Nothing had crashed, nothing had warned, and every frame had been written successfully.
 
-| Frame | Shot | mean | p50 | p95 | clipped |
-|---|---|---|---|---|---|
-| 40 | `A1_city_aerial` | 0.26–0.36 | 0.17 | 0.98 | ≤ 0.05 |
-| 816 | `X2_impact` | 0.52 | 0.64 | 0.84 | ≤ 0.04 |
-| 1290 | `F1_finish_line` | ~0.49 | — | — | — |
+The memory budget was trading resolution for headroom, twice over, on a 3.6 GB machine:
+
+* `pipeline.run_job` asks `memory.plan()` what the frame costs, and when the plan prices fewer
+  pixels than the job requested it converts that cap into a width and height *of its own* — per
+  job, and the scene changes at every shot boundary, so the cap moved shot to shot;
+* `backends/blender.render_settings_for` then derived a `resolution_percentage` from the same plan,
+  so an opted-in caller was capped twice: 3840×2160 requested → 2189×1231 reported → **1632×918
+  written**;
+* and `render.still(budget=…)` forwarded a per-job budget into `RenderJob.budget`, where it sat
+  unread: `run_job` consulted only the session budget, so the caller's 700 MB was ignored and the
+  machine's whole RAM was planned against.
+
+For a single preview this is a reasonable economy. For an animation it is fatal in three ways: no
+encoder ingests a sequence of changing frame sizes; bloom radius, grain size and chromatic
+aberration are all denominated in pixels, so mixed sizes grade as different films; and the look-dev
+photometry in the table above was measured on 640×360 frames, meaning it described a picture that
+was not the one being rendered.
+
+The fix is a flag and an ordering rule. `RenderSettings.auto_resolution` defaults to **False**: a
+memory plan may reduce samples, tiles, chunk size and persistent data freely — those are the levers
+that cost time — but it may not move geometry unless the scene author says it may. An explicit
+`resolution`/`percentage`/`width`/`height` in the overrides outranks the plan outright, and a budget
+that is overruled now leaves a warning in the report naming the pixel count it wanted, the count it
+was refused, the sample count it fell back to, and the budget in force. `tests/test_pipeline.py`
+pins both directions: pinned geometry, and opt-in scaling that still works (a feature removal dressed
+up as a fix is still a removal). 320 frames were deleted and the picture re-launched from 531; the
+renderer resumes by file existence, so only the unusable work cost time again.
+
+### The sixth problem, which was mine: one EV for the whole reel
+
+With uniform frames on disk, the per-shot measurement finally meant something, and it contradicted
+the aggregate numbers I had been steering by. Median display luminance across the cut:
+
+| Shot | median | clipped (global grade) | after shot match |
+|---|---|---|---|
+| `L3_heli_tracking` | 0.16 | 0.8 % | +0.35 EV |
+| `A1_city_aerial` | 0.19 | 3.4 % | +0.19 EV |
+| `C2_bugatti_lights` | 0.21 | 1.2 % | +0.01 EV |
+| `C6_jesko_wing` | 0.31 | 6.4 % | −0.57 EV |
+| `X1_traction_loss` | 0.45 | — | −0.90 EV |
+| `L1_launch_low` | 0.48 | — | −1.10 EV |
+| `X2_impact` | 0.59 | **19.9 %** | −1.51 EV → **1.0 %** |
+| `A3_field_orbit` | 0.66 | **24.8 %** | −1.67 EV → **0.0 %** |
+| `C5_mclaren_canopy` | 0.67 | **22.1 %** | −1.67 EV → **0.0 %** |
+| `C3_lambo_wheel` | 0.74 | **33.9 %** | −1.81 EV → **0.0 %** |
+
+**2.2 stops between the darkest and brightest shot**, and the pattern is not noise: the aerials and
+wides were correct, and every long-lens beauty pass was blown. One global `EXPOSURE 1.85` was being
+asked to serve a 232 m helicopter wide and a 135 mm f/2 macro of a chrome exhaust at once. The
+technical report previously listed "per-shot exposure instead of one global EV" as something *a
+funded version would add* — it was not a luxury item, it was the reason the crash shot looked like a
+white sheet, and the fix cost no render time at all.
+
+`post.expose()` is the primitive that makes it possible: display-referred, `sRGB → linear →
+×2**ev → linear → sRGB`, because `grade` (which scales channels around a pivot) cannot recover a
+frame pinned at the ceiling and darkening it properly also crushes shadows that were already right.
+`render_film.shot_exposures()` then reads every raw frame's median, takes the **median across the
+shot** so a single fireball frame cannot move a whole shot's level, converts the gap to
+`GRADE_TARGET_MEDIAN = 0.21` into stops, and clamps to [−2.2, +0.35]: post may correct an over-lit
+pass, it may not invent two stops of light. The level is constant within a shot and never per frame,
+because a moving level reads as breathing. `chain_id()` fingerprints the chain, the target and the
+clamp next to the graded frames, so the cheap skip-if-mtime re-grade can no longer keep an old look
+and splice it into the encode.
+
+Radial chromatic aberration was also halved, 0.0016 → 0.0010: at this resolution the drone descent
+came back with magenta blobs where headlamps met the denoiser — lens character that had become lens
+damage.
+
+### Measured result, at the pinned resolution
+
+At 1280 × 720, 20 samples, `EXPOSURE 1.85`, per-shot matched:
+
+| Frame | Shot | median | lower half | clipped |
+|---|---|---|---|---|
+| 41 | `A1_city_aerial` | 0.24 | 0.32 | 3.7 % |
+| 268 | `C2_bugatti_lights` | 0.24 | 0.39 | 1.2 % |
+| 592 | `L3_heli_tracking` | 0.22 | 0.21 | 1.2 % |
+| 798 | `X2_impact` | 0.49 | 0.62 | 1.0 % |
+| 172 | `A3_field_orbit` | 0.51 | 0.58 | 0.0 % |
+| 312 | `C3_lambo_wheel` | 0.57 | 0.51 | 0.0 % |
+
+The remaining spread is composition, not exposure: a frame *filled* by a lit car body has a higher
+median than an aerial over a dark avenue, and pushing those shots down to 0.21 would crush the paint
+rather than the night. The earlier 640 × 360 table is kept above as the record of what was measured
+when it was measured, but it described frames the renderer no longer produces.
 
 ---
 
@@ -240,14 +322,39 @@ The first renderer grouped frames **by camera**, which paid the 220 s re-ingest 
 `render_animation` also stopped rebuilding on entry (`if signature != cached: build`), and
 `_overrides()` no longer discards look parameters it was handed.
 
-**Budget.** 1 440 frames × 13.4 s + 3 × 220 s ≈ **5.6 h of CPU**, spread over resumable chunks.
+**Post.** One chain for every frame, with a per-shot level bolted on ahead of it:
+
+```
+expose(ev = shot_exposures()[frame], roll="none")   # linear-light level, constant within a shot
+  → bloom (threshold 0.72, radius 14, intensity 0.30)
+  → grade  (saturation 1.07, temperature −0.05, contrast 1.06, pivot 0.42, bleach 0.06,
+            shadows [0.012, 0.016, 0.030], highlights [1.03, 1.00, 0.94])
+  → vignette (0.30 / 0.72 / 0.7) → aberration (0.0010 radial) → sharpen (0.32 / 1.1)
+  → grain (0.030, seeded by frame so it flickers like film instead of boiling)
+```
+
+Frames are graded from the raw PNGs at ~1.7 s each, so the entire look is downstream of the render
+budget: the shot matching in §4 cost no samples at all. `chain_id()` writes a fingerprint of the
+chain, the match target and the clamp beside the graded set; changing the grade discards the stale
+frames instead of silently keeping them, because the mtime skip that makes re-grading cheap would
+otherwise splice two looks into one encode.
+
+**Budget, as actually paid.** The prediction was 1 440 × 13.4 s + 3 × 220 s ≈ 5.6 h. It was wrong in
+both directions, and the shape of the error is the useful part:
+
+* re-ingests are *per rendered block*, not per picture. Once the resolution bug forced 320 scattered
+  frames to be deleted, the chronological walk re-entered ~17 separate shot blocks, so the cost was
+  ~17 × 220 s ≈ 1.0 h of BVH rebuild rather than 3 × 220 s ≈ 11 min. Deleting work in a scattered
+  pattern is expensive in exactly the way a render is cheap in: contiguous.
+* measured steady state was **13.2–13.6 s/frame** at 720p for the first 800 frames, then dropped to
+  **7.0 s** in the helicopter and telephoto passes (fewer objects survive the cull), so the mean the
+  log printed — 15–25 s — is not frame cost; it is frame cost plus ingest cost plus, in the first
+  version of the display, frames recorded before the restart. Wall-clock mtimes of
+  `frames_raw/*.png` are the only honest throughput measurement in this project.
+* grade ≈ 40 min for 1 440 frames, encode ≈ 20 min for three passes (master, delivery, preview).
+
 Resume is by file existence: a killed process loses nothing already written, and
 `film/billionaires_last_lap/progress.json` records per-frame seconds, camera and shot.
-
-**Post.** One grade chain for every frame, with only the grain seed advancing (so grain flickers
-instead of boiling): bloom (threshold 0.72, radius 14, intensity 0.30) → teal-shadow/warm-highlight
-grade → vignette → radial chromatic aberration → sharpen → grain. Frames are graded from the raw
-PNGs, so a grade change costs seconds and never touches the render budget.
 
 **Encode.** KAS's own docs say there is no `ffmpeg` binary in the target environment — and the
 first `encode()` written here shelled out to one anyway, which would have failed at the last step
@@ -301,6 +408,11 @@ competing for the same two cores — the suite is not slower, the box is busy.)
 film/
   lastlap.py          the whole 60 s as one function: build(fx_frames, quality) -> (spec, ctx)
   render_film.py      renderer (--dailies/--chunk/--all/--only/--post/--encode/--audio auto)
+  contacts.py         dailies from frames on disk; deliberately render-free, so it cannot steal
+                      cores or RAM from a render in flight (contacts.py reads shots.json and PNGs)
+  autofinish.py       wait for the picture, grade, encode, re-encode smaller if the master would be
+                      too big to upload — the steps after the last frame need patience, not judgement
+  tune_post.py        candidate grade chains measured against real rendered frames
   photometrics.py     the radiance table
   check_framing.py    the framing gate (26 shots, 0 problems)
   check_exposure.py   ablation renderer for look development
@@ -343,7 +455,10 @@ film/
 
 Score and dialogue (see §2 of `AUDIO_LICENSES.md` for the clearance table), motion-blur-correct
 shutter curves per shot, a real HDRI for the sky instead of a nearly-black world plus practicals,
-per-shot exposure instead of one global EV, and 10-bit EXR intermediates with a proper composite.
+10-bit EXR intermediates with a proper composite. Per-shot exposure is now matched *in post*
+(§4), which is the cheap answer; baking a per-shot `film.exposure` into the render is still the right
+one, because post cannot recover a channel already pinned at 255 — and on the pre-match frames
+`A3_field_orbit`, `C3_lambo_wheel` and `C5_mclaren_canopy` had 20–34% of their pixels there.
 
 ---
 
