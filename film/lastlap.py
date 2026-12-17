@@ -593,6 +593,13 @@ def build(fx_frames: int = NFRAMES, quality: float = 1.0) -> tuple[SceneSpec, di
     spec.render.look = "AgX - Medium High Contrast"
     spec.render.exposure = FILM_EXPOSURE
     spec.render.resolution = [int(1280 * quality), int(720 * quality)]
+    # Pin the geometry. On a 3.6 GB box the memory plan used to trade resolution for headroom, and
+    # because the plan is recomputed per scene.set it did so *differently for every shot*: 317 of the
+    # first 845 frames came back at 640x360, 678x382, 1152x648 and so on -- unencodable, and enough to
+    # make the look-dev numbers (measured on 640x360) describe a different picture than the one being
+    # rendered. A film's frame size is a creative decision, not a resource to economise on.
+    spec.render.percentage = 100
+    spec.render.auto_resolution = False
     spec.render.fps = int(FPS)
     return spec, {**ctx, "shots": shots, "cars": cars, "states": states, "helis": helis,
                   "drone": drone, "chase": chase, "route": route, "cameras": cams, "fx": fx,

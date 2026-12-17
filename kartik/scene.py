@@ -687,6 +687,13 @@ class RenderSettings:
     denoiser: str = "OPENIMAGEDENOISE"  # OPENIMAGEDENOISE|OPTIX
     resolution: list[int] = field(default_factory=lambda: [1920, 1080])
     percentage: int = 100
+    # If True, a tight memory budget may render *below* `percentage` to fit. If False (the default)
+    # the authored resolution is honoured exactly. This exists because a memory plan that rescales
+    # output geometry is harmless for a single preview and fatal for an animation: it produced frames
+    # at 50%, 53%, 90%, 99% inside one shot, which no encoder can ingest and which makes denoise,
+    # bloom radius and grain look different from frame to frame. The pipeline does its own explicit
+    # pixels->percentage conversion for previews, so opting out costs nothing there.
+    auto_resolution: bool = False
     fps: int = 24
     frame_start: int = 1
     frame_end: int = 1

@@ -859,9 +859,3404 @@
       "seconds": 13.73,
       "camera": "cam_A3_field_orbit",
       "shot": "A3_field_orbit"
+    },
+    "173": {
+      "seconds": 19.23,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "174": {
+      "seconds": 13.71,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "175": {
+      "seconds": 15.87,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "176": {
+      "seconds": 8.29,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "177": {
+      "seconds": 14.47,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "178": {
+      "seconds": 14.67,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "179": {
+      "seconds": 16.0,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "180": {
+      "seconds": 17.47,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "181": {
+      "seconds": 18.72,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "182": {
+      "seconds": 13.39,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "183": {
+      "seconds": 22.08,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "184": {
+      "seconds": 24.59,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "185": {
+      "seconds": 19.15,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "186": {
+      "seconds": 9.04,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "187": {
+      "seconds": 17.23,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "188": {
+      "seconds": 8.76,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "189": {
+      "seconds": 8.84,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "190": {
+      "seconds": 21.59,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "191": {
+      "seconds": 9.08,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "192": {
+      "seconds": 25.23,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "193": {
+      "seconds": 11.1,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "194": {
+      "seconds": 20.2,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "195": {
+      "seconds": 14.02,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "196": {
+      "seconds": 14.03,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "197": {
+      "seconds": 14.23,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "198": {
+      "seconds": 14.59,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "199": {
+      "seconds": 14.11,
+      "camera": "cam_A3_field_orbit",
+      "shot": "A3_field_orbit"
+    },
+    "200": {
+      "seconds": 221.37,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "201": {
+      "seconds": 12.97,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "202": {
+      "seconds": 13.02,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "203": {
+      "seconds": 12.88,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "204": {
+      "seconds": 13.05,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "205": {
+      "seconds": 13.44,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "206": {
+      "seconds": 13.31,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "207": {
+      "seconds": 13.27,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "208": {
+      "seconds": 13.33,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "209": {
+      "seconds": 14.12,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "210": {
+      "seconds": 13.08,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "211": {
+      "seconds": 13.02,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "212": {
+      "seconds": 13.11,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "213": {
+      "seconds": 13.35,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "214": {
+      "seconds": 13.16,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "215": {
+      "seconds": 13.58,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "216": {
+      "seconds": 13.9,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "217": {
+      "seconds": 13.45,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "218": {
+      "seconds": 13.61,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "219": {
+      "seconds": 13.77,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "220": {
+      "seconds": 13.35,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "221": {
+      "seconds": 14.05,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "222": {
+      "seconds": 13.65,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "223": {
+      "seconds": 13.8,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "224": {
+      "seconds": 13.56,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "225": {
+      "seconds": 13.52,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "226": {
+      "seconds": 13.77,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "227": {
+      "seconds": 13.38,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "228": {
+      "seconds": 13.29,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "229": {
+      "seconds": 13.2,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "230": {
+      "seconds": 13.32,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "231": {
+      "seconds": 13.3,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "232": {
+      "seconds": 13.26,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "233": {
+      "seconds": 13.49,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "234": {
+      "seconds": 13.3,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "235": {
+      "seconds": 13.47,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "236": {
+      "seconds": 13.17,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "237": {
+      "seconds": 13.4,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "238": {
+      "seconds": 13.42,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "239": {
+      "seconds": 13.45,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "240": {
+      "seconds": 13.4,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "241": {
+      "seconds": 13.54,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "242": {
+      "seconds": 13.34,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "243": {
+      "seconds": 13.18,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "244": {
+      "seconds": 13.06,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "245": {
+      "seconds": 13.18,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "246": {
+      "seconds": 13.34,
+      "camera": "cam_C1_pagani_exhaust",
+      "shot": "C1_pagani_exhaust"
+    },
+    "247": {
+      "seconds": 215.69,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "248": {
+      "seconds": 13.24,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "249": {
+      "seconds": 13.26,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "250": {
+      "seconds": 13.47,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "251": {
+      "seconds": 13.86,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "252": {
+      "seconds": 13.52,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "253": {
+      "seconds": 13.17,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "254": {
+      "seconds": 13.28,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "255": {
+      "seconds": 13.29,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "256": {
+      "seconds": 13.68,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "257": {
+      "seconds": 13.35,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "258": {
+      "seconds": 13.18,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "259": {
+      "seconds": 12.81,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "260": {
+      "seconds": 13.51,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "261": {
+      "seconds": 13.6,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "262": {
+      "seconds": 13.91,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "263": {
+      "seconds": 13.53,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "264": {
+      "seconds": 13.92,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "265": {
+      "seconds": 13.83,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "266": {
+      "seconds": 13.58,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "267": {
+      "seconds": 13.45,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "268": {
+      "seconds": 13.46,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "269": {
+      "seconds": 13.89,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "270": {
+      "seconds": 13.65,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "271": {
+      "seconds": 14.05,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "272": {
+      "seconds": 14.17,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "273": {
+      "seconds": 13.32,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "274": {
+      "seconds": 13.47,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "275": {
+      "seconds": 14.05,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "276": {
+      "seconds": 13.64,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "277": {
+      "seconds": 13.17,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "278": {
+      "seconds": 13.16,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "279": {
+      "seconds": 12.96,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "280": {
+      "seconds": 13.17,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "281": {
+      "seconds": 12.97,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "282": {
+      "seconds": 13.07,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "283": {
+      "seconds": 13.32,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "284": {
+      "seconds": 13.16,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "285": {
+      "seconds": 14.52,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "286": {
+      "seconds": 14.12,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "287": {
+      "seconds": 13.06,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "288": {
+      "seconds": 13.02,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "289": {
+      "seconds": 13.05,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "290": {
+      "seconds": 13.34,
+      "camera": "cam_C2_bugatti_lights",
+      "shot": "C2_bugatti_lights"
+    },
+    "291": {
+      "seconds": 218.4,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "292": {
+      "seconds": 13.84,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "293": {
+      "seconds": 14.03,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "294": {
+      "seconds": 13.62,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "295": {
+      "seconds": 13.86,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "296": {
+      "seconds": 13.88,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "297": {
+      "seconds": 13.7,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "298": {
+      "seconds": 13.83,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "299": {
+      "seconds": 13.91,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "300": {
+      "seconds": 13.54,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "301": {
+      "seconds": 13.6,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "302": {
+      "seconds": 13.68,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "303": {
+      "seconds": 13.7,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "304": {
+      "seconds": 14.0,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "305": {
+      "seconds": 13.5,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "306": {
+      "seconds": 13.53,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "307": {
+      "seconds": 13.43,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "308": {
+      "seconds": 13.51,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "309": {
+      "seconds": 13.94,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "310": {
+      "seconds": 13.68,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "311": {
+      "seconds": 13.63,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "312": {
+      "seconds": 13.69,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "313": {
+      "seconds": 13.51,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "314": {
+      "seconds": 14.06,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "315": {
+      "seconds": 13.71,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "316": {
+      "seconds": 13.91,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "317": {
+      "seconds": 13.85,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "318": {
+      "seconds": 13.88,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "319": {
+      "seconds": 13.5,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "320": {
+      "seconds": 13.45,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "321": {
+      "seconds": 13.27,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "322": {
+      "seconds": 13.4,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "323": {
+      "seconds": 13.71,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "324": {
+      "seconds": 13.7,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "325": {
+      "seconds": 13.93,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "326": {
+      "seconds": 13.59,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "327": {
+      "seconds": 13.45,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "328": {
+      "seconds": 13.73,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "329": {
+      "seconds": 13.52,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "330": {
+      "seconds": 13.93,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "331": {
+      "seconds": 13.7,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "332": {
+      "seconds": 13.9,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "333": {
+      "seconds": 13.8,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "334": {
+      "seconds": 13.73,
+      "camera": "cam_C3_lambo_wheel",
+      "shot": "C3_lambo_wheel"
+    },
+    "335": {
+      "seconds": 219.17,
+      "camera": "cam_C4_ferrari_paint",
+      "shot": "C4_ferrari_paint"
+    },
+    "336": {
+      "seconds": 12.78,
+      "camera": "cam_C4_ferrari_paint",
+      "shot": "C4_ferrari_paint"
+    },
+    "337": {
+      "seconds": 12.57,
+      "camera": "cam_C4_ferrari_paint",
+      "shot": "C4_ferrari_paint"
+    },
+    "338": {
+      "seconds": 12.66,
+      "camera": "cam_C4_ferrari_paint",
+      "shot": "C4_ferrari_paint"
+    },
+    "339": {
+      "seconds": 12.82,
+      "camera": "cam_C4_ferrari_paint",
+      "shot": "C4_ferrari_paint"
+    },
+    "340": {
+      "seconds": 13.47,
+      "camera": "cam_C4_ferrari_paint",
+      "shot": "C4_ferrari_paint"
+    },
+    "341": {
+      "seconds": 12.94,
+      "camera": "cam_C4_ferrari_paint",
+      "shot": "C4_ferrari_paint"
+    },
+    "342": {
+      "seconds": 12.49,
+      "camera": "cam_C4_ferrari_paint",
+      "shot": "C4_ferrari_paint"
+    },
+    "343": {
+      "seconds": 11.84,
+      "camera": "cam_C4_ferrari_paint",
+      "shot": "C4_ferrari_paint"
+    },
+    "344": {
+      "seconds": 12.51,
+      "camera": "cam_C4_ferrari_paint",
+      "shot": "C4_ferrari_paint"
+    },
+    "345": {
+      "seconds": 12.48,
+      "camera": "cam_C4_ferrari_paint",
+      "shot": "C4_ferrari_paint"
+    },
+    "346": {
+      "seconds": 12.83,
+      "camera": "cam_C4_ferrari_paint",
+      "shot": "C4_ferrari_paint"
+    },
+    "347": {
+      "seconds": 12.94,
+      "camera": "cam_C4_ferrari_paint",
+      "shot": "C4_ferrari_paint"
+    },
+    "348": {
+      "seconds": 12.34,
+      "camera": "cam_C4_ferrari_paint",
+      "shot": "C4_ferrari_paint"
+    },
+    "349": {
+      "seconds": 12.38,
+      "camera": "cam_C4_ferrari_paint",
+      "shot": "C4_ferrari_paint"
+    },
+    "350": {
+      "seconds": 12.31,
+      "camera": "cam_C4_ferrari_paint",
+      "shot": "C4_ferrari_paint"
+    },
+    "351": {
+      "seconds": 12.16,
+      "camera": "cam_C4_ferrari_paint",
+      "shot": "C4_ferrari_paint"
+    },
+    "352": {
+      "seconds": 12.31,
+      "camera": "cam_C4_ferrari_paint",
+      "shot": "C4_ferrari_paint"
+    },
+    "353": {
+      "seconds": 12.46,
+      "camera": "cam_C4_ferrari_paint",
+      "shot": "C4_ferrari_paint"
+    },
+    "354": {
+      "seconds": 12.59,
+      "camera": "cam_C4_ferrari_paint",
+      "shot": "C4_ferrari_paint"
+    },
+    "355": {
+      "seconds": 12.55,
+      "camera": "cam_C4_ferrari_paint",
+      "shot": "C4_ferrari_paint"
+    },
+    "356": {
+      "seconds": 12.5,
+      "camera": "cam_C4_ferrari_paint",
+      "shot": "C4_ferrari_paint"
+    },
+    "357": {
+      "seconds": 12.62,
+      "camera": "cam_C4_ferrari_paint",
+      "shot": "C4_ferrari_paint"
+    },
+    "358": {
+      "seconds": 12.28,
+      "camera": "cam_C4_ferrari_paint",
+      "shot": "C4_ferrari_paint"
+    },
+    "359": {
+      "seconds": 12.47,
+      "camera": "cam_C4_ferrari_paint",
+      "shot": "C4_ferrari_paint"
+    },
+    "360": {
+      "seconds": 12.32,
+      "camera": "cam_C4_ferrari_paint",
+      "shot": "C4_ferrari_paint"
+    },
+    "361": {
+      "seconds": 12.2,
+      "camera": "cam_C4_ferrari_paint",
+      "shot": "C4_ferrari_paint"
+    },
+    "362": {
+      "seconds": 12.29,
+      "camera": "cam_C4_ferrari_paint",
+      "shot": "C4_ferrari_paint"
+    },
+    "363": {
+      "seconds": 12.54,
+      "camera": "cam_C4_ferrari_paint",
+      "shot": "C4_ferrari_paint"
+    },
+    "364": {
+      "seconds": 12.37,
+      "camera": "cam_C4_ferrari_paint",
+      "shot": "C4_ferrari_paint"
+    },
+    "365": {
+      "seconds": 12.34,
+      "camera": "cam_C4_ferrari_paint",
+      "shot": "C4_ferrari_paint"
+    },
+    "366": {
+      "seconds": 12.39,
+      "camera": "cam_C4_ferrari_paint",
+      "shot": "C4_ferrari_paint"
+    },
+    "367": {
+      "seconds": 12.71,
+      "camera": "cam_C4_ferrari_paint",
+      "shot": "C4_ferrari_paint"
+    },
+    "368": {
+      "seconds": 12.43,
+      "camera": "cam_C4_ferrari_paint",
+      "shot": "C4_ferrari_paint"
+    },
+    "369": {
+      "seconds": 12.49,
+      "camera": "cam_C4_ferrari_paint",
+      "shot": "C4_ferrari_paint"
+    },
+    "370": {
+      "seconds": 12.57,
+      "camera": "cam_C4_ferrari_paint",
+      "shot": "C4_ferrari_paint"
+    },
+    "371": {
+      "seconds": 12.43,
+      "camera": "cam_C4_ferrari_paint",
+      "shot": "C4_ferrari_paint"
+    },
+    "372": {
+      "seconds": 12.74,
+      "camera": "cam_C4_ferrari_paint",
+      "shot": "C4_ferrari_paint"
+    },
+    "373": {
+      "seconds": 12.69,
+      "camera": "cam_C4_ferrari_paint",
+      "shot": "C4_ferrari_paint"
+    },
+    "374": {
+      "seconds": 12.62,
+      "camera": "cam_C4_ferrari_paint",
+      "shot": "C4_ferrari_paint"
+    },
+    "375": {
+      "seconds": 12.78,
+      "camera": "cam_C4_ferrari_paint",
+      "shot": "C4_ferrari_paint"
+    },
+    "376": {
+      "seconds": 12.43,
+      "camera": "cam_C4_ferrari_paint",
+      "shot": "C4_ferrari_paint"
+    },
+    "377": {
+      "seconds": 209.16,
+      "camera": "cam_C5_mclaren_canopy",
+      "shot": "C5_mclaren_canopy"
+    },
+    "378": {
+      "seconds": 13.85,
+      "camera": "cam_C5_mclaren_canopy",
+      "shot": "C5_mclaren_canopy"
+    },
+    "379": {
+      "seconds": 13.77,
+      "camera": "cam_C5_mclaren_canopy",
+      "shot": "C5_mclaren_canopy"
+    },
+    "380": {
+      "seconds": 14.01,
+      "camera": "cam_C5_mclaren_canopy",
+      "shot": "C5_mclaren_canopy"
+    },
+    "381": {
+      "seconds": 14.1,
+      "camera": "cam_C5_mclaren_canopy",
+      "shot": "C5_mclaren_canopy"
+    },
+    "382": {
+      "seconds": 13.64,
+      "camera": "cam_C5_mclaren_canopy",
+      "shot": "C5_mclaren_canopy"
+    },
+    "383": {
+      "seconds": 13.62,
+      "camera": "cam_C5_mclaren_canopy",
+      "shot": "C5_mclaren_canopy"
+    },
+    "384": {
+      "seconds": 13.48,
+      "camera": "cam_C5_mclaren_canopy",
+      "shot": "C5_mclaren_canopy"
+    },
+    "385": {
+      "seconds": 13.53,
+      "camera": "cam_C5_mclaren_canopy",
+      "shot": "C5_mclaren_canopy"
+    },
+    "386": {
+      "seconds": 13.72,
+      "camera": "cam_C5_mclaren_canopy",
+      "shot": "C5_mclaren_canopy"
+    },
+    "387": {
+      "seconds": 13.82,
+      "camera": "cam_C5_mclaren_canopy",
+      "shot": "C5_mclaren_canopy"
+    },
+    "388": {
+      "seconds": 13.82,
+      "camera": "cam_C5_mclaren_canopy",
+      "shot": "C5_mclaren_canopy"
+    },
+    "389": {
+      "seconds": 13.53,
+      "camera": "cam_C5_mclaren_canopy",
+      "shot": "C5_mclaren_canopy"
+    },
+    "390": {
+      "seconds": 13.77,
+      "camera": "cam_C5_mclaren_canopy",
+      "shot": "C5_mclaren_canopy"
+    },
+    "391": {
+      "seconds": 14.08,
+      "camera": "cam_C5_mclaren_canopy",
+      "shot": "C5_mclaren_canopy"
+    },
+    "392": {
+      "seconds": 13.64,
+      "camera": "cam_C5_mclaren_canopy",
+      "shot": "C5_mclaren_canopy"
+    },
+    "393": {
+      "seconds": 13.62,
+      "camera": "cam_C5_mclaren_canopy",
+      "shot": "C5_mclaren_canopy"
+    },
+    "394": {
+      "seconds": 14.23,
+      "camera": "cam_C5_mclaren_canopy",
+      "shot": "C5_mclaren_canopy"
+    },
+    "395": {
+      "seconds": 14.71,
+      "camera": "cam_C5_mclaren_canopy",
+      "shot": "C5_mclaren_canopy"
+    },
+    "396": {
+      "seconds": 14.05,
+      "camera": "cam_C5_mclaren_canopy",
+      "shot": "C5_mclaren_canopy"
+    },
+    "397": {
+      "seconds": 14.76,
+      "camera": "cam_C5_mclaren_canopy",
+      "shot": "C5_mclaren_canopy"
+    },
+    "398": {
+      "seconds": 14.58,
+      "camera": "cam_C5_mclaren_canopy",
+      "shot": "C5_mclaren_canopy"
+    },
+    "399": {
+      "seconds": 14.41,
+      "camera": "cam_C5_mclaren_canopy",
+      "shot": "C5_mclaren_canopy"
+    },
+    "400": {
+      "seconds": 14.31,
+      "camera": "cam_C5_mclaren_canopy",
+      "shot": "C5_mclaren_canopy"
+    },
+    "401": {
+      "seconds": 15.36,
+      "camera": "cam_C5_mclaren_canopy",
+      "shot": "C5_mclaren_canopy"
+    },
+    "402": {
+      "seconds": 14.81,
+      "camera": "cam_C5_mclaren_canopy",
+      "shot": "C5_mclaren_canopy"
+    },
+    "403": {
+      "seconds": 14.61,
+      "camera": "cam_C5_mclaren_canopy",
+      "shot": "C5_mclaren_canopy"
+    },
+    "404": {
+      "seconds": 14.66,
+      "camera": "cam_C5_mclaren_canopy",
+      "shot": "C5_mclaren_canopy"
+    },
+    "405": {
+      "seconds": 14.41,
+      "camera": "cam_C5_mclaren_canopy",
+      "shot": "C5_mclaren_canopy"
+    },
+    "406": {
+      "seconds": 14.18,
+      "camera": "cam_C5_mclaren_canopy",
+      "shot": "C5_mclaren_canopy"
+    },
+    "407": {
+      "seconds": 14.43,
+      "camera": "cam_C5_mclaren_canopy",
+      "shot": "C5_mclaren_canopy"
+    },
+    "408": {
+      "seconds": 14.39,
+      "camera": "cam_C5_mclaren_canopy",
+      "shot": "C5_mclaren_canopy"
+    },
+    "409": {
+      "seconds": 14.51,
+      "camera": "cam_C5_mclaren_canopy",
+      "shot": "C5_mclaren_canopy"
+    },
+    "410": {
+      "seconds": 14.23,
+      "camera": "cam_C5_mclaren_canopy",
+      "shot": "C5_mclaren_canopy"
+    },
+    "411": {
+      "seconds": 14.24,
+      "camera": "cam_C5_mclaren_canopy",
+      "shot": "C5_mclaren_canopy"
+    },
+    "412": {
+      "seconds": 14.48,
+      "camera": "cam_C5_mclaren_canopy",
+      "shot": "C5_mclaren_canopy"
+    },
+    "413": {
+      "seconds": 14.67,
+      "camera": "cam_C5_mclaren_canopy",
+      "shot": "C5_mclaren_canopy"
+    },
+    "414": {
+      "seconds": 14.73,
+      "camera": "cam_C5_mclaren_canopy",
+      "shot": "C5_mclaren_canopy"
+    },
+    "415": {
+      "seconds": 14.37,
+      "camera": "cam_C5_mclaren_canopy",
+      "shot": "C5_mclaren_canopy"
+    },
+    "416": {
+      "seconds": 14.42,
+      "camera": "cam_C5_mclaren_canopy",
+      "shot": "C5_mclaren_canopy"
+    },
+    "417": {
+      "seconds": 222.4,
+      "camera": "cam_C6_jesko_wing",
+      "shot": "C6_jesko_wing"
+    },
+    "418": {
+      "seconds": 14.51,
+      "camera": "cam_C6_jesko_wing",
+      "shot": "C6_jesko_wing"
+    },
+    "419": {
+      "seconds": 14.45,
+      "camera": "cam_C6_jesko_wing",
+      "shot": "C6_jesko_wing"
+    },
+    "420": {
+      "seconds": 14.82,
+      "camera": "cam_C6_jesko_wing",
+      "shot": "C6_jesko_wing"
+    },
+    "421": {
+      "seconds": 14.35,
+      "camera": "cam_C6_jesko_wing",
+      "shot": "C6_jesko_wing"
+    },
+    "422": {
+      "seconds": 14.39,
+      "camera": "cam_C6_jesko_wing",
+      "shot": "C6_jesko_wing"
+    },
+    "423": {
+      "seconds": 14.29,
+      "camera": "cam_C6_jesko_wing",
+      "shot": "C6_jesko_wing"
+    },
+    "424": {
+      "seconds": 14.3,
+      "camera": "cam_C6_jesko_wing",
+      "shot": "C6_jesko_wing"
+    },
+    "425": {
+      "seconds": 14.27,
+      "camera": "cam_C6_jesko_wing",
+      "shot": "C6_jesko_wing"
+    },
+    "426": {
+      "seconds": 14.15,
+      "camera": "cam_C6_jesko_wing",
+      "shot": "C6_jesko_wing"
+    },
+    "427": {
+      "seconds": 14.62,
+      "camera": "cam_C6_jesko_wing",
+      "shot": "C6_jesko_wing"
+    },
+    "428": {
+      "seconds": 15.02,
+      "camera": "cam_C6_jesko_wing",
+      "shot": "C6_jesko_wing"
+    },
+    "429": {
+      "seconds": 14.63,
+      "camera": "cam_C6_jesko_wing",
+      "shot": "C6_jesko_wing"
+    },
+    "430": {
+      "seconds": 15.07,
+      "camera": "cam_C6_jesko_wing",
+      "shot": "C6_jesko_wing"
+    },
+    "431": {
+      "seconds": 15.16,
+      "camera": "cam_C6_jesko_wing",
+      "shot": "C6_jesko_wing"
+    },
+    "432": {
+      "seconds": 15.12,
+      "camera": "cam_C6_jesko_wing",
+      "shot": "C6_jesko_wing"
+    },
+    "433": {
+      "seconds": 15.52,
+      "camera": "cam_C6_jesko_wing",
+      "shot": "C6_jesko_wing"
+    },
+    "434": {
+      "seconds": 15.08,
+      "camera": "cam_C6_jesko_wing",
+      "shot": "C6_jesko_wing"
+    },
+    "435": {
+      "seconds": 15.33,
+      "camera": "cam_C6_jesko_wing",
+      "shot": "C6_jesko_wing"
+    },
+    "436": {
+      "seconds": 14.53,
+      "camera": "cam_C6_jesko_wing",
+      "shot": "C6_jesko_wing"
+    },
+    "437": {
+      "seconds": 15.64,
+      "camera": "cam_C6_jesko_wing",
+      "shot": "C6_jesko_wing"
+    },
+    "438": {
+      "seconds": 15.26,
+      "camera": "cam_C6_jesko_wing",
+      "shot": "C6_jesko_wing"
+    },
+    "439": {
+      "seconds": 15.02,
+      "camera": "cam_C6_jesko_wing",
+      "shot": "C6_jesko_wing"
+    },
+    "440": {
+      "seconds": 14.99,
+      "camera": "cam_C6_jesko_wing",
+      "shot": "C6_jesko_wing"
+    },
+    "441": {
+      "seconds": 14.46,
+      "camera": "cam_C6_jesko_wing",
+      "shot": "C6_jesko_wing"
+    },
+    "442": {
+      "seconds": 14.28,
+      "camera": "cam_C6_jesko_wing",
+      "shot": "C6_jesko_wing"
+    },
+    "443": {
+      "seconds": 14.48,
+      "camera": "cam_C6_jesko_wing",
+      "shot": "C6_jesko_wing"
+    },
+    "444": {
+      "seconds": 14.72,
+      "camera": "cam_C6_jesko_wing",
+      "shot": "C6_jesko_wing"
+    },
+    "445": {
+      "seconds": 14.26,
+      "camera": "cam_C6_jesko_wing",
+      "shot": "C6_jesko_wing"
+    },
+    "446": {
+      "seconds": 14.51,
+      "camera": "cam_C6_jesko_wing",
+      "shot": "C6_jesko_wing"
+    },
+    "447": {
+      "seconds": 14.7,
+      "camera": "cam_C6_jesko_wing",
+      "shot": "C6_jesko_wing"
+    },
+    "448": {
+      "seconds": 14.31,
+      "camera": "cam_C6_jesko_wing",
+      "shot": "C6_jesko_wing"
+    },
+    "449": {
+      "seconds": 14.66,
+      "camera": "cam_C6_jesko_wing",
+      "shot": "C6_jesko_wing"
+    },
+    "450": {
+      "seconds": 14.51,
+      "camera": "cam_C6_jesko_wing",
+      "shot": "C6_jesko_wing"
+    },
+    "451": {
+      "seconds": 14.85,
+      "camera": "cam_C6_jesko_wing",
+      "shot": "C6_jesko_wing"
+    },
+    "452": {
+      "seconds": 14.74,
+      "camera": "cam_C6_jesko_wing",
+      "shot": "C6_jesko_wing"
+    },
+    "453": {
+      "seconds": 14.57,
+      "camera": "cam_C6_jesko_wing",
+      "shot": "C6_jesko_wing"
+    },
+    "454": {
+      "seconds": 15.13,
+      "camera": "cam_C6_jesko_wing",
+      "shot": "C6_jesko_wing"
+    },
+    "455": {
+      "seconds": 226.59,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "456": {
+      "seconds": 10.36,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "457": {
+      "seconds": 14.35,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "458": {
+      "seconds": 13.82,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "459": {
+      "seconds": 11.15,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "460": {
+      "seconds": 13.32,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "461": {
+      "seconds": 13.8,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "462": {
+      "seconds": 6.72,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "463": {
+      "seconds": 13.17,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "464": {
+      "seconds": 8.21,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "465": {
+      "seconds": 13.17,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "466": {
+      "seconds": 13.46,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "467": {
+      "seconds": 13.09,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "468": {
+      "seconds": 12.28,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "469": {
+      "seconds": 13.24,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "470": {
+      "seconds": 6.56,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "471": {
+      "seconds": 13.19,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "472": {
+      "seconds": 6.75,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "473": {
+      "seconds": 13.07,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "474": {
+      "seconds": 7.23,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "475": {
+      "seconds": 13.3,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "476": {
+      "seconds": 13.87,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "477": {
+      "seconds": 13.42,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "478": {
+      "seconds": 6.77,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "479": {
+      "seconds": 13.44,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "480": {
+      "seconds": 9.62,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "481": {
+      "seconds": 13.42,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "482": {
+      "seconds": 8.07,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "483": {
+      "seconds": 12.98,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "484": {
+      "seconds": 9.34,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "485": {
+      "seconds": 13.42,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "486": {
+      "seconds": 6.58,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "487": {
+      "seconds": 13.31,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "488": {
+      "seconds": 6.54,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "489": {
+      "seconds": 13.29,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "490": {
+      "seconds": 10.14,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "491": {
+      "seconds": 13.3,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "492": {
+      "seconds": 12.71,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "493": {
+      "seconds": 10.19,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "494": {
+      "seconds": 13.53,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "495": {
+      "seconds": 6.86,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "496": {
+      "seconds": 13.49,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "497": {
+      "seconds": 8.84,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "498": {
+      "seconds": 13.33,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "499": {
+      "seconds": 6.84,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "500": {
+      "seconds": 13.24,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "501": {
+      "seconds": 6.69,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "502": {
+      "seconds": 13.09,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "503": {
+      "seconds": 6.48,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "504": {
+      "seconds": 12.94,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "505": {
+      "seconds": 8.48,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "506": {
+      "seconds": 12.95,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "507": {
+      "seconds": 11.47,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "508": {
+      "seconds": 13.02,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "509": {
+      "seconds": 8.13,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "510": {
+      "seconds": 13.08,
+      "camera": "cam_L1_launch_low",
+      "shot": "L1_launch_low"
+    },
+    "511": {
+      "seconds": 10.13,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "512": {
+      "seconds": 15.23,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "513": {
+      "seconds": 6.69,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "514": {
+      "seconds": 13.28,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "515": {
+      "seconds": 10.95,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "516": {
+      "seconds": 10.79,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "517": {
+      "seconds": 13.22,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "518": {
+      "seconds": 8.19,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "519": {
+      "seconds": 13.08,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "520": {
+      "seconds": 13.11,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "521": {
+      "seconds": 10.32,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "522": {
+      "seconds": 13.06,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "523": {
+      "seconds": 11.49,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "524": {
+      "seconds": 12.62,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "525": {
+      "seconds": 11.0,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "526": {
+      "seconds": 13.61,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "527": {
+      "seconds": 12.7,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "528": {
+      "seconds": 13.08,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "529": {
+      "seconds": 13.16,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "530": {
+      "seconds": 13.07,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "531": {
+      "seconds": 8.19,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "532": {
+      "seconds": 13.18,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "533": {
+      "seconds": 6.65,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "534": {
+      "seconds": 13.48,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "535": {
+      "seconds": 8.13,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "536": {
+      "seconds": 13.33,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "537": {
+      "seconds": 6.53,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "538": {
+      "seconds": 12.99,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "539": {
+      "seconds": 6.61,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "540": {
+      "seconds": 13.25,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "541": {
+      "seconds": 11.38,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "542": {
+      "seconds": 13.28,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "543": {
+      "seconds": 6.69,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "544": {
+      "seconds": 13.37,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "545": {
+      "seconds": 6.55,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "546": {
+      "seconds": 13.19,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "547": {
+      "seconds": 7.39,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "548": {
+      "seconds": 13.26,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "549": {
+      "seconds": 8.49,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "550": {
+      "seconds": 13.33,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "551": {
+      "seconds": 9.59,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "552": {
+      "seconds": 13.14,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "553": {
+      "seconds": 11.49,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "554": {
+      "seconds": 13.11,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "555": {
+      "seconds": 7.38,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "556": {
+      "seconds": 12.93,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "557": {
+      "seconds": 13.01,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "558": {
+      "seconds": 13.42,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "559": {
+      "seconds": 6.62,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "560": {
+      "seconds": 12.99,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "561": {
+      "seconds": 13.08,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "562": {
+      "seconds": 13.24,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "563": {
+      "seconds": 13.32,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "564": {
+      "seconds": 13.02,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "565": {
+      "seconds": 6.55,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "566": {
+      "seconds": 15.55,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "567": {
+      "seconds": 15.21,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "568": {
+      "seconds": 12.63,
+      "camera": "cam_L2_chase_side",
+      "shot": "L2_chase_side"
+    },
+    "569": {
+      "seconds": 225.22,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "570": {
+      "seconds": 12.35,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "571": {
+      "seconds": 7.31,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "572": {
+      "seconds": 7.43,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "573": {
+      "seconds": 12.48,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "574": {
+      "seconds": 7.4,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "575": {
+      "seconds": 7.45,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "576": {
+      "seconds": 12.8,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "577": {
+      "seconds": 7.44,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "578": {
+      "seconds": 10.96,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "579": {
+      "seconds": 7.8,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "580": {
+      "seconds": 12.74,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "581": {
+      "seconds": 7.64,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "582": {
+      "seconds": 10.31,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "583": {
+      "seconds": 7.3,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "584": {
+      "seconds": 12.46,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "585": {
+      "seconds": 7.7,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "586": {
+      "seconds": 13.25,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "587": {
+      "seconds": 7.45,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "588": {
+      "seconds": 13.76,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "589": {
+      "seconds": 7.37,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "590": {
+      "seconds": 12.78,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "591": {
+      "seconds": 7.35,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "592": {
+      "seconds": 12.58,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "593": {
+      "seconds": 7.45,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "594": {
+      "seconds": 12.4,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "595": {
+      "seconds": 7.57,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "596": {
+      "seconds": 7.0,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "597": {
+      "seconds": 9.86,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "598": {
+      "seconds": 7.25,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "599": {
+      "seconds": 11.01,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "600": {
+      "seconds": 7.12,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "601": {
+      "seconds": 10.48,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "602": {
+      "seconds": 7.3,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "603": {
+      "seconds": 7.2,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "604": {
+      "seconds": 12.74,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "605": {
+      "seconds": 7.66,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "606": {
+      "seconds": 8.29,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "607": {
+      "seconds": 13.31,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "608": {
+      "seconds": 7.2,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "609": {
+      "seconds": 9.8,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "610": {
+      "seconds": 7.42,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "611": {
+      "seconds": 7.01,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "612": {
+      "seconds": 12.76,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "613": {
+      "seconds": 7.47,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "614": {
+      "seconds": 7.02,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "615": {
+      "seconds": 7.03,
+      "camera": "cam_L3_heli_tracking",
+      "shot": "L3_heli_tracking"
+    },
+    "616": {
+      "seconds": 6.72,
+      "camera": "cam_L4_drone_pullup",
+      "shot": "L4_drone_pullup"
+    },
+    "617": {
+      "seconds": 10.77,
+      "camera": "cam_L4_drone_pullup",
+      "shot": "L4_drone_pullup"
+    },
+    "618": {
+      "seconds": 6.61,
+      "camera": "cam_L4_drone_pullup",
+      "shot": "L4_drone_pullup"
+    },
+    "619": {
+      "seconds": 10.55,
+      "camera": "cam_L4_drone_pullup",
+      "shot": "L4_drone_pullup"
+    },
+    "620": {
+      "seconds": 6.5,
+      "camera": "cam_L4_drone_pullup",
+      "shot": "L4_drone_pullup"
+    },
+    "621": {
+      "seconds": 11.19,
+      "camera": "cam_L4_drone_pullup",
+      "shot": "L4_drone_pullup"
+    },
+    "622": {
+      "seconds": 6.65,
+      "camera": "cam_L4_drone_pullup",
+      "shot": "L4_drone_pullup"
+    },
+    "623": {
+      "seconds": 11.33,
+      "camera": "cam_L4_drone_pullup",
+      "shot": "L4_drone_pullup"
+    },
+    "624": {
+      "seconds": 6.68,
+      "camera": "cam_L4_drone_pullup",
+      "shot": "L4_drone_pullup"
+    },
+    "625": {
+      "seconds": 6.65,
+      "camera": "cam_L4_drone_pullup",
+      "shot": "L4_drone_pullup"
+    },
+    "626": {
+      "seconds": 10.55,
+      "camera": "cam_L4_drone_pullup",
+      "shot": "L4_drone_pullup"
+    },
+    "627": {
+      "seconds": 6.55,
+      "camera": "cam_L4_drone_pullup",
+      "shot": "L4_drone_pullup"
+    },
+    "628": {
+      "seconds": 6.68,
+      "camera": "cam_L4_drone_pullup",
+      "shot": "L4_drone_pullup"
+    },
+    "629": {
+      "seconds": 11.91,
+      "camera": "cam_L4_drone_pullup",
+      "shot": "L4_drone_pullup"
+    },
+    "630": {
+      "seconds": 7.03,
+      "camera": "cam_L4_drone_pullup",
+      "shot": "L4_drone_pullup"
+    },
+    "631": {
+      "seconds": 11.46,
+      "camera": "cam_L4_drone_pullup",
+      "shot": "L4_drone_pullup"
+    },
+    "632": {
+      "seconds": 6.57,
+      "camera": "cam_L4_drone_pullup",
+      "shot": "L4_drone_pullup"
+    },
+    "633": {
+      "seconds": 11.04,
+      "camera": "cam_L4_drone_pullup",
+      "shot": "L4_drone_pullup"
+    },
+    "634": {
+      "seconds": 6.67,
+      "camera": "cam_L4_drone_pullup",
+      "shot": "L4_drone_pullup"
+    },
+    "635": {
+      "seconds": 7.4,
+      "camera": "cam_L4_drone_pullup",
+      "shot": "L4_drone_pullup"
+    },
+    "636": {
+      "seconds": 7.24,
+      "camera": "cam_L4_drone_pullup",
+      "shot": "L4_drone_pullup"
+    },
+    "637": {
+      "seconds": 7.12,
+      "camera": "cam_L4_drone_pullup",
+      "shot": "L4_drone_pullup"
+    },
+    "638": {
+      "seconds": 10.59,
+      "camera": "cam_L4_drone_pullup",
+      "shot": "L4_drone_pullup"
+    },
+    "639": {
+      "seconds": 7.06,
+      "camera": "cam_L4_drone_pullup",
+      "shot": "L4_drone_pullup"
+    },
+    "640": {
+      "seconds": 7.25,
+      "camera": "cam_L4_drone_pullup",
+      "shot": "L4_drone_pullup"
+    },
+    "641": {
+      "seconds": 11.2,
+      "camera": "cam_L4_drone_pullup",
+      "shot": "L4_drone_pullup"
+    },
+    "642": {
+      "seconds": 6.87,
+      "camera": "cam_L4_drone_pullup",
+      "shot": "L4_drone_pullup"
+    },
+    "643": {
+      "seconds": 11.59,
+      "camera": "cam_L4_drone_pullup",
+      "shot": "L4_drone_pullup"
+    },
+    "644": {
+      "seconds": 7.4,
+      "camera": "cam_L4_drone_pullup",
+      "shot": "L4_drone_pullup"
+    },
+    "645": {
+      "seconds": 11.72,
+      "camera": "cam_L4_drone_pullup",
+      "shot": "L4_drone_pullup"
+    },
+    "646": {
+      "seconds": 7.27,
+      "camera": "cam_L4_drone_pullup",
+      "shot": "L4_drone_pullup"
+    },
+    "647": {
+      "seconds": 7.05,
+      "camera": "cam_L4_drone_pullup",
+      "shot": "L4_drone_pullup"
+    },
+    "648": {
+      "seconds": 11.46,
+      "camera": "cam_L4_drone_pullup",
+      "shot": "L4_drone_pullup"
+    },
+    "649": {
+      "seconds": 7.19,
+      "camera": "cam_L4_drone_pullup",
+      "shot": "L4_drone_pullup"
+    },
+    "650": {
+      "seconds": 11.4,
+      "camera": "cam_L4_drone_pullup",
+      "shot": "L4_drone_pullup"
+    },
+    "651": {
+      "seconds": 7.13,
+      "camera": "cam_L4_drone_pullup",
+      "shot": "L4_drone_pullup"
+    },
+    "652": {
+      "seconds": 13.99,
+      "camera": "cam_L4_drone_pullup",
+      "shot": "L4_drone_pullup"
+    },
+    "653": {
+      "seconds": 6.85,
+      "camera": "cam_L4_drone_pullup",
+      "shot": "L4_drone_pullup"
+    },
+    "654": {
+      "seconds": 6.8,
+      "camera": "cam_L4_drone_pullup",
+      "shot": "L4_drone_pullup"
+    },
+    "655": {
+      "seconds": 6.79,
+      "camera": "cam_L4_drone_pullup",
+      "shot": "L4_drone_pullup"
+    },
+    "656": {
+      "seconds": 228.71,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "657": {
+      "seconds": 7.36,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "658": {
+      "seconds": 14.27,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "659": {
+      "seconds": 7.51,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "660": {
+      "seconds": 7.77,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "661": {
+      "seconds": 14.24,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "662": {
+      "seconds": 7.87,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "663": {
+      "seconds": 14.7,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "664": {
+      "seconds": 7.35,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "665": {
+      "seconds": 14.14,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "666": {
+      "seconds": 7.54,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "667": {
+      "seconds": 14.86,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "668": {
+      "seconds": 7.97,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "669": {
+      "seconds": 7.93,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "670": {
+      "seconds": 7.76,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "671": {
+      "seconds": 13.39,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "672": {
+      "seconds": 8.21,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "673": {
+      "seconds": 12.59,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "674": {
+      "seconds": 7.34,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "675": {
+      "seconds": 10.76,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "676": {
+      "seconds": 7.45,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "677": {
+      "seconds": 7.41,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "678": {
+      "seconds": 7.94,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "679": {
+      "seconds": 11.98,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "680": {
+      "seconds": 7.24,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "681": {
+      "seconds": 11.81,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "682": {
+      "seconds": 7.27,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "683": {
+      "seconds": 11.59,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "684": {
+      "seconds": 7.18,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "685": {
+      "seconds": 14.16,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "686": {
+      "seconds": 7.6,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "687": {
+      "seconds": 7.54,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "688": {
+      "seconds": 12.14,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "689": {
+      "seconds": 7.72,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "690": {
+      "seconds": 12.36,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "691": {
+      "seconds": 7.9,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "692": {
+      "seconds": 13.81,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "693": {
+      "seconds": 7.95,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "694": {
+      "seconds": 11.0,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "695": {
+      "seconds": 7.22,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "696": {
+      "seconds": 8.81,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "697": {
+      "seconds": 12.65,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "698": {
+      "seconds": 7.55,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "699": {
+      "seconds": 14.17,
+      "camera": "cam_B1_tele_pass",
+      "shot": "B1_tele_pass"
+    },
+    "700": {
+      "seconds": 7.35,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "701": {
+      "seconds": 14.05,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "702": {
+      "seconds": 6.97,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "703": {
+      "seconds": 10.33,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "704": {
+      "seconds": 7.05,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "705": {
+      "seconds": 6.62,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "706": {
+      "seconds": 13.28,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "707": {
+      "seconds": 6.77,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "708": {
+      "seconds": 6.79,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "709": {
+      "seconds": 6.88,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "710": {
+      "seconds": 7.03,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "711": {
+      "seconds": 7.2,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "712": {
+      "seconds": 6.71,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "713": {
+      "seconds": 6.81,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "714": {
+      "seconds": 13.26,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "715": {
+      "seconds": 6.66,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "716": {
+      "seconds": 6.76,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "717": {
+      "seconds": 6.82,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "718": {
+      "seconds": 6.77,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "719": {
+      "seconds": 6.7,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "720": {
+      "seconds": 6.88,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "721": {
+      "seconds": 6.64,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "722": {
+      "seconds": 13.27,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "723": {
+      "seconds": 7.02,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "724": {
+      "seconds": 11.45,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "725": {
+      "seconds": 7.03,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "726": {
+      "seconds": 13.91,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "727": {
+      "seconds": 6.96,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "728": {
+      "seconds": 13.61,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "729": {
+      "seconds": 7.05,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "730": {
+      "seconds": 9.92,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "731": {
+      "seconds": 7.25,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "732": {
+      "seconds": 8.69,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "733": {
+      "seconds": 7.31,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "734": {
+      "seconds": 13.57,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "735": {
+      "seconds": 7.18,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "736": {
+      "seconds": 14.17,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "737": {
+      "seconds": 8.31,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "738": {
+      "seconds": 12.01,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "739": {
+      "seconds": 7.03,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "740": {
+      "seconds": 11.57,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "741": {
+      "seconds": 7.01,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "742": {
+      "seconds": 8.66,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "743": {
+      "seconds": 13.85,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "744": {
+      "seconds": 7.22,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "745": {
+      "seconds": 7.92,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "746": {
+      "seconds": 7.05,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "747": {
+      "seconds": 7.18,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "748": {
+      "seconds": 11.87,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "749": {
+      "seconds": 7.31,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "750": {
+      "seconds": 14.68,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "751": {
+      "seconds": 7.77,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "752": {
+      "seconds": 14.16,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "753": {
+      "seconds": 7.07,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "754": {
+      "seconds": 11.62,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "755": {
+      "seconds": 7.14,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "756": {
+      "seconds": 11.62,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "757": {
+      "seconds": 7.22,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "758": {
+      "seconds": 12.47,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "759": {
+      "seconds": 7.64,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "760": {
+      "seconds": 7.53,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "761": {
+      "seconds": 7.42,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "762": {
+      "seconds": 7.22,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "763": {
+      "seconds": 8.31,
+      "camera": "cam_X1_traction_loss",
+      "shot": "X1_traction_loss"
+    },
+    "764": {
+      "seconds": 8.35,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "765": {
+      "seconds": 9.33,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "766": {
+      "seconds": 7.06,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "767": {
+      "seconds": 11.28,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "768": {
+      "seconds": 7.13,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "769": {
+      "seconds": 7.11,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "770": {
+      "seconds": 7.74,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "771": {
+      "seconds": 8.01,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "772": {
+      "seconds": 7.84,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "773": {
+      "seconds": 7.12,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "774": {
+      "seconds": 14.09,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "775": {
+      "seconds": 7.25,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "776": {
+      "seconds": 11.73,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "777": {
+      "seconds": 6.97,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "778": {
+      "seconds": 13.72,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "779": {
+      "seconds": 7.56,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "780": {
+      "seconds": 11.98,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "781": {
+      "seconds": 7.09,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "782": {
+      "seconds": 12.06,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "783": {
+      "seconds": 7.34,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "784": {
+      "seconds": 8.99,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "785": {
+      "seconds": 7.15,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "786": {
+      "seconds": 8.19,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "787": {
+      "seconds": 8.6,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "788": {
+      "seconds": 12.15,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "789": {
+      "seconds": 7.27,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "790": {
+      "seconds": 14.18,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "791": {
+      "seconds": 7.67,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "792": {
+      "seconds": 14.27,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "793": {
+      "seconds": 7.69,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "794": {
+      "seconds": 15.72,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "795": {
+      "seconds": 7.51,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "796": {
+      "seconds": 14.32,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "797": {
+      "seconds": 7.2,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "798": {
+      "seconds": 14.22,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "799": {
+      "seconds": 7.6,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "800": {
+      "seconds": 9.05,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "801": {
+      "seconds": 13.35,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "802": {
+      "seconds": 8.57,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "803": {
+      "seconds": 11.23,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "804": {
+      "seconds": 8.11,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "805": {
+      "seconds": 15.35,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "806": {
+      "seconds": 7.93,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "807": {
+      "seconds": 14.58,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "808": {
+      "seconds": 7.96,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "809": {
+      "seconds": 11.18,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "810": {
+      "seconds": 7.42,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "811": {
+      "seconds": 7.76,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "812": {
+      "seconds": 11.19,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "813": {
+      "seconds": 8.12,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "814": {
+      "seconds": 8.9,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "815": {
+      "seconds": 17.44,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "816": {
+      "seconds": 6.99,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "817": {
+      "seconds": 16.14,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "818": {
+      "seconds": 8.71,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "819": {
+      "seconds": 17.99,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "820": {
+      "seconds": 8.35,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "821": {
+      "seconds": 8.64,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "822": {
+      "seconds": 14.04,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "823": {
+      "seconds": 7.6,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "824": {
+      "seconds": 14.57,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "825": {
+      "seconds": 7.51,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "826": {
+      "seconds": 8.15,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "827": {
+      "seconds": 7.24,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "828": {
+      "seconds": 7.39,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "829": {
+      "seconds": 19.87,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "830": {
+      "seconds": 9.05,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "831": {
+      "seconds": 9.0,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "832": {
+      "seconds": 8.85,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "833": {
+      "seconds": 8.96,
+      "camera": "cam_X2_impact",
+      "shot": "X2_impact"
+    },
+    "834": {
+      "seconds": 8.32,
+      "camera": "cam_X3_roll",
+      "shot": "X3_roll"
+    },
+    "835": {
+      "seconds": 7.95,
+      "camera": "cam_X3_roll",
+      "shot": "X3_roll"
+    },
+    "836": {
+      "seconds": 8.5,
+      "camera": "cam_X3_roll",
+      "shot": "X3_roll"
+    },
+    "837": {
+      "seconds": 8.94,
+      "camera": "cam_X3_roll",
+      "shot": "X3_roll"
+    },
+    "838": {
+      "seconds": 10.06,
+      "camera": "cam_X3_roll",
+      "shot": "X3_roll"
+    },
+    "839": {
+      "seconds": 8.09,
+      "camera": "cam_X3_roll",
+      "shot": "X3_roll"
+    },
+    "840": {
+      "seconds": 14.34,
+      "camera": "cam_X3_roll",
+      "shot": "X3_roll"
+    },
+    "841": {
+      "seconds": 7.01,
+      "camera": "cam_X3_roll",
+      "shot": "X3_roll"
+    },
+    "842": {
+      "seconds": 16.28,
+      "camera": "cam_X3_roll",
+      "shot": "X3_roll"
+    },
+    "843": {
+      "seconds": 7.15,
+      "camera": "cam_X3_roll",
+      "shot": "X3_roll"
+    },
+    "844": {
+      "seconds": 13.78,
+      "camera": "cam_X3_roll",
+      "shot": "X3_roll"
+    },
+    "845": {
+      "seconds": 7.36,
+      "camera": "cam_X3_roll",
+      "shot": "X3_roll"
+    },
+    "846": {
+      "seconds": 14.55,
+      "camera": "cam_X3_roll",
+      "shot": "X3_roll"
+    },
+    "847": {
+      "seconds": 7.39,
+      "camera": "cam_X3_roll",
+      "shot": "X3_roll"
+    },
+    "848": {
+      "seconds": 14.25,
+      "camera": "cam_X3_roll",
+      "shot": "X3_roll"
+    },
+    "849": {
+      "seconds": 7.06,
+      "camera": "cam_X3_roll",
+      "shot": "X3_roll"
+    },
+    "850": {
+      "seconds": 8.44,
+      "camera": "cam_X3_roll",
+      "shot": "X3_roll"
+    },
+    "851": {
+      "seconds": 13.91,
+      "camera": "cam_X3_roll",
+      "shot": "X3_roll"
     }
   },
-  "seconds": 5058.75,
-  "rendered": 172,
+  "seconds": 14792.24,
+  "rendered": 851,
   "started": 1797512915.9440079
 }

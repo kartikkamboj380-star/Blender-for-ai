@@ -1160,7 +1160,9 @@ def render_settings_for(bpy, scene, spec, budget=None, overrides: dict | None = 
     res = ov.get("resolution", r.resolution)
     scene.render.resolution_x = int(res[0])
     scene.render.resolution_y = int(res[1])
-    if plan is not None:
+    if plan is not None and getattr(r, "auto_resolution", False):
+        # Only on request: the plan caps *memory*, and silently changing the output geometry
+        # mid-sequence is how a film ends up with frames at nine different sizes.
         want = int(scene.render.resolution_x) * int(scene.render.resolution_y)
         allowed = int(plan.get("pixels", want) or want)
         auto_pct = 100 if allowed >= want else max(10, int(round(100.0 * math.sqrt(allowed / max(want, 1)))))
