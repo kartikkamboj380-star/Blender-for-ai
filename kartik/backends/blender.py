@@ -1160,9 +1160,14 @@ def render_settings_for(bpy, scene, spec, budget=None, overrides: dict | None = 
     res = ov.get("resolution", r.resolution)
     scene.render.resolution_x = int(res[0])
     scene.render.resolution_y = int(res[1])
-    if plan is not None and getattr(r, "auto_resolution", False):
-        # Only on request: the plan caps *memory*, and silently changing the output geometry
-        # mid-sequence is how a film ends up with frames at nine different sizes.
+    # An explicit request from the caller outranks the plan. The pipeline already turns the plan's
+    # pixel cap into a width/height (and a percentage) before it gets here; re-deriving a percentage
+    # from the same cap in the backend applied it *twice*, so a 3840x2160 frame asked for at 700 MB
+    # came out at 1633x918 instead of the 2189x1231 the job reported. Two owners of one decision is
+    # also how a film ends up with frames at nine different sizes.
+    explicit_geo = bool(ov.get("resolution") or ov.get("percentage")
+                        or ov.get("width") or ov.get("height"))
+    if plan is not None and getattr(r, "auto_resolution", False) and not explicit_geo:
         want = int(scene.render.resolution_x) * int(scene.render.resolution_y)
         allowed = int(plan.get("pixels", want) or want)
         auto_pct = 100 if allowed >= want else max(10, int(round(100.0 * math.sqrt(allowed / max(want, 1)))))

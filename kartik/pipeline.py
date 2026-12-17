@@ -135,6 +135,25 @@ class JobReport:
         }
 
 
+
+def _as_budget(value):
+    """A budget may arrive as a dict (through the JSON command surface) or as a Budget.
+
+    ``RenderJob.budget`` and the session opts both take either form; the conversion used to live
+    inline in ``Pipeline.__init__``, which is why a *per-job* budget was parsed nowhere at all:
+    ``run_job`` read only ``self.budget``, so ``render.still(budget={...})`` was accepted, stored on
+    the job, and silently ignored -- the job then planned against the machine's whole RAM instead of
+    the budget the caller named.
+    """
+    if value is None:
+        return None
+    if isinstance(value, Budget):
+        return value
+    if isinstance(value, dict):
+        return Budget(**{k: v for k, v in value.items() if k in ("ram_mb", "vram_mb", "margin")})
+    raise ValidationError(f"budget must be a dict or a Budget, got {type(value).__name__}")
+
+
 class Pipeline:
     """The orchestrator. One instance per process/session; it caches its backends."""
 
@@ -142,11 +161,7 @@ class Pipeline:
         self.opts = dict(opts or {})
         self._backends: dict[str, Any] = {}
         self.machine = detect_machine()
-        self.budget = None
-        if self.opts.get("budget"):
-            b = self.opts["budget"]
-            self.budget = Budget(**{k: v for k, v in b.items() if k in ("ram_mb", "vram_mb", "margin")}) \
-                if isinstance(b, dict) else b
+        self.budget = _as_budget(self.opts.get("budget"))
 
     # -- backend handling ----------------------------------------------------
     def backend(self, name: str, **opts):
@@ -208,7 +223,7 @@ class Pipeline:
             job.samples = job.samples or int(job.spec.render.samples)
 
         # 2) memory plan
-        budget = self.budget or Budget()
+        budget = _as_budget(getattr(job, "budget", None)) or self.budget or Budget()
         # The plan must price the frame we are actually going to write. Passing no override made it
         # read the *document's* resolution, which after apply_profile() can differ from the job's
         # request (or from an explicit width/height), and the pipeline then interpreted that mismatch

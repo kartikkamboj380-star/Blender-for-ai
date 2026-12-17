@@ -155,3 +155,52 @@ def test_backend_report_is_the_backend_that_ran(studio, tmp_out):
     # the reported engine is the engine that actually ran, not the profile's label
     assert report["engine"] == "cycles", report
     assert report["still"]["engine"] == "cycles"
+
+
+# ------------------------------------------------------- geometry is authored, not budgeted
+def _tall_scene(studio, resolution=(3840, 2160)):
+    spec = SceneSpec(name="pin", render=RenderSettings(resolution=list(resolution)))
+    spec.objects.append(ObjectSpec(name="floor", kind="mesh", primitive="plane", params={"size": 12}))
+    spec.objects.append(ObjectSpec(name="cam", kind="camera", location=[0, -7, 2.4],
+                                   camera={"lens": 50.0}))
+    spec.camera = "cam"
+    studio.call("scene.set", {"scene": spec.to_dict()})
+    return spec
+
+
+def test_memory_budget_cannot_resize_an_authored_frame(studio, tmp_out):
+    """A frame's geometry is a decision; the RAM budget may not overrule it.
+
+    A 60-second picture found 320 of its first 845 frames coming back at 640x360, 678x382,
+    1152x648 -- unencodable, and graded differently frame to frame because bloom radius and
+    grain size are denominated in pixels. The cause was the pipeline converting the memory
+    plan's pixel cap into a resolution *of its own*, per job, with the scene size changing at
+    every shot boundary as the visibility set changed.
+
+    Asserted on the job's reported geometry rather than the written PNG: `backend="preview"`
+    additionally caps pixels to stay interactive, which is a deliberate, named limit and a
+    different thing from a budget quietly resizing an authored frame.
+    """
+    _tall_scene(studio)
+    report = render(studio, tmp_out, "pinned.png", samples=1,
+                    budget={"ram_mb": 700, "vram_mb": 0, "margin": 0.1})
+    warn = [w for w in report.get("warnings", []) if "geometry pinned" in w]
+    assert warn, report.get("warnings")
+    assert report["resolution"] == [3840, 2160], (report["resolution"], warn)
+    # the warning is also the proof that a *per-job* budget reached the planner: it quotes the
+    # caller's 700 MB and the pixel count that budget priced, which is the second bug here
+    assert "700 MB" in warn[0], warn[0]
+    assert "8,294,400" in warn[0], warn[0]          # the frame that was asked for, named
+
+
+def test_resolution_scaling_still_available_on_request(studio, tmp_out):
+    """Opting in must still work, or this is a feature removal dressed up as a fix."""
+    spec = _tall_scene(studio)
+    spec.render.auto_resolution = True
+    studio.call("scene.set", {"scene": spec.to_dict()})
+    report = render(studio, tmp_out, "scaled.png", samples=1,
+                    budget={"ram_mb": 700, "vram_mb": 0, "margin": 0.1})
+    w, h = report["resolution"]
+    assert (w, h) != (3840, 2160) and w < 3840, report["resolution"]
+    assert abs(w / h - 16 / 9) < 0.02, (w, h)          # aspect preserved, never anamorphic squash
+    assert not any("geometry pinned" in w for w in report.get("warnings", []))
